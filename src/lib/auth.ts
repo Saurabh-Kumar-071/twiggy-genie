@@ -1,4 +1,5 @@
 import "server-only";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import type { NextResponse } from "next/server";
 import { getDb } from "@/src/db";
@@ -31,6 +32,8 @@ export async function getCurrentSessionUser(): Promise<UserRow | null> {
   if (!token) {
     return null;
   }
+  // Stop runtime prerendering before resolveUserByToken reads `new Date()`.
+  await io();
   try {
     return await resolveUserByToken(getDb(), token, ["session"]);
   } catch {
