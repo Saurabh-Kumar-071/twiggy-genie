@@ -6,6 +6,13 @@ import type { PublicUserProfile } from "@/src/domain/auth";
 import { SUPPORTED_CITIES } from "@/src/lib/cities";
 import { DIET_VALUES, KNOWN_ALLERGENS } from "@/src/lib/validation";
 
+const DIET_LABELS: Record<(typeof DIET_VALUES)[number], string> = {
+  veg: "Veg",
+  jain: "Jain",
+  eggetarian: "Eggetarian",
+  nonveg: "Non-veg",
+};
+
 export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile }) {
   const router = useRouter();
   const [name, setName] = useState(initialUser.name);
@@ -89,27 +96,29 @@ export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile })
   const allAllergenChoices = Array.from(new Set([...KNOWN_ALLERGENS, ...allergens]));
 
   return (
-    <div className="space-y-6">
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
-        <div>
-          <p className="text-sm text-zinc-500">{initialUser.email}</p>
-          <p className="mt-1 text-xs text-zinc-500">
-            Coordinates: {initialUser.lat.toFixed(4)}, {initialUser.lng.toFixed(4)}
-          </p>
-        </div>
-        <button
-          type="button"
-          onClick={handleLogout}
-          className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
-        >
-          Log out
-        </button>
-      </div>
-
-      <form onSubmit={handleSave} className="space-y-4">
-        <div className="grid gap-4 sm:grid-cols-2">
+    <form
+      onSubmit={handleSave}
+      className="mx-auto grid w-full max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2"
+    >
+      {/* Left card: Profile basics */}
+      <section className="rounded-2xl border border-[#e6dfd8] bg-white p-7">
+        <div className="flex items-start justify-between gap-4">
           <div>
-            <label htmlFor="profile-name" className="mb-1 block text-sm font-medium text-zinc-800">
+            <h1 className="text-2xl font-bold text-[#1a1715]">Your profile</h1>
+            <p className="mt-1 text-xs text-[#6b625b]">{initialUser.email}</p>
+          </div>
+          <button
+            type="button"
+            onClick={handleLogout}
+            className="rounded-lg border border-[#dcd6cf] px-3 py-1.5 text-xs font-medium text-[#1a1715] transition hover:border-[#ba3f0a] hover:text-[#ba3f0a]"
+          >
+            Log out
+          </button>
+        </div>
+
+        <div className="mt-6 space-y-4">
+          <div>
+            <label htmlFor="profile-name" className="mb-1.5 block text-sm font-medium text-[#1a1715]">
               Name
             </label>
             <input
@@ -118,19 +127,33 @@ export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile })
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+              className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
             />
           </div>
 
           <div>
-            <label htmlFor="profile-city" className="mb-1 block text-sm font-medium text-zinc-800">
+            <label htmlFor="profile-address" className="mb-1.5 block text-sm font-medium text-[#1a1715]">
+              Delivery address
+            </label>
+            <input
+              id="profile-address"
+              type="text"
+              required
+              value={address}
+              onChange={(e) => setAddress(e.target.value)}
+              className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+            />
+          </div>
+
+          <div>
+            <label htmlFor="profile-city" className="mb-1.5 block text-sm font-medium text-[#1a1715]">
               City
             </label>
             <select
               id="profile-city"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+              className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
             >
               {SUPPORTED_CITIES.map((c) => (
                 <option key={c} value={c}>
@@ -139,43 +162,9 @@ export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile })
               ))}
             </select>
           </div>
-        </div>
-
-        <div>
-          <label htmlFor="profile-address" className="mb-1 block text-sm font-medium text-zinc-800">
-            Delivery address
-          </label>
-          <input
-            id="profile-address"
-            type="text"
-            required
-            value={address}
-            onChange={(e) => setAddress(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-          />
-        </div>
-
-        <div className="grid gap-4 sm:grid-cols-2">
-          <div>
-            <label htmlFor="profile-diet" className="mb-1 block text-sm font-medium text-zinc-800">
-              Diet rule (enforced in code)
-            </label>
-            <select
-              id="profile-diet"
-              value={diet}
-              onChange={(e) => setDiet(e.target.value as PublicUserProfile["diet"])}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-            >
-              {DIET_VALUES.map((d) => (
-                <option key={d} value={d}>
-                  {d}
-                </option>
-              ))}
-            </select>
-          </div>
 
           <div>
-            <label htmlFor="profile-budget" className="mb-1 block text-sm font-medium text-zinc-800">
+            <label htmlFor="profile-budget" className="mb-1.5 block text-sm font-medium text-[#1a1715]">
               Default budget (₹)
             </label>
             <input
@@ -187,72 +176,99 @@ export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile })
               required
               value={budget}
               onChange={(e) => setBudget(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+              className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
             />
           </div>
+
+          {error ? (
+            <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+              {error}
+            </p>
+          ) : null}
+
+          {message ? (
+            <p className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-[#15803d]">
+              {message}
+            </p>
+          ) : null}
+
+          <button
+            type="submit"
+            disabled={saving}
+            className="w-full rounded-xl bg-[#ba3f0a] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#9a3412] disabled:opacity-60"
+          >
+            {saving ? "Saving..." : "Save profile"}
+          </button>
+        </div>
+      </section>
+
+      {/* Right card: Diet & Allergens */}
+      <section className="h-fit rounded-2xl border border-[#e6dfd8] bg-white p-7">
+        <h2 className="text-xl font-bold text-[#1a1715]">Diet</h2>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          {DIET_VALUES.map((d) => {
+            const active = diet === d;
+            return (
+              <button
+                key={d}
+                type="button"
+                onClick={() => setDiet(d)}
+                className={`rounded-full border px-4 py-2 text-sm font-medium transition ${
+                  active
+                    ? "border-[#ba3f0a] bg-[#fff2eb] text-[#ba3f0a]"
+                    : "border-[#dcd6cf] bg-white text-[#1a1715] hover:border-[#ba3f0a]"
+                }`}
+              >
+                {DIET_LABELS[d]}
+              </button>
+            );
+          })}
         </div>
 
-        <fieldset>
-          <legend className="mb-2 block text-sm font-medium text-zinc-800">
-            Blocked allergens (enforced in code)
-          </legend>
-          <div className="flex flex-wrap gap-2">
-            {allAllergenChoices.map((item) => {
-              const active = allergens.includes(item);
-              return (
-                <button
-                  key={item}
-                  type="button"
-                  onClick={() => toggleAllergen(item)}
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                    active
-                      ? "border-orange-600 bg-orange-600 text-white"
-                      : "border-zinc-300 bg-white text-zinc-700 hover:border-orange-400"
-                  }`}
-                >
-                  {item.replace("_", " ")}
-                </button>
-              );
-            })}
-          </div>
-          <div className="mt-3 flex gap-2">
-            <input
-              type="text"
-              value={customAllergen}
-              onChange={(e) => setCustomAllergen(e.target.value)}
-              placeholder="Add custom allergen (e.g. sesame)"
-              className="flex-1 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-            />
-            <button
-              type="button"
-              onClick={addCustomAllergen}
-              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-100"
-            >
-              Add
-            </button>
-          </div>
-        </fieldset>
+        <h2 className="mt-8 text-xl font-bold text-[#1a1715]">
+          Allergens to avoid
+        </h2>
+        <div className="mt-4 flex flex-wrap gap-2.5">
+          {allAllergenChoices.map((item) => {
+            const active = allergens.includes(item);
+            return (
+              <button
+                key={item}
+                type="button"
+                onClick={() => toggleAllergen(item)}
+                className={`rounded-full border px-4 py-2 text-sm font-medium capitalize transition ${
+                  active
+                    ? "border-[#ba3f0a] bg-[#fff2eb] text-[#ba3f0a]"
+                    : "border-[#dcd6cf] bg-white text-[#1a1715] hover:border-[#ba3f0a]"
+                }`}
+              >
+                {item.replace("_", " ")}
+              </button>
+            );
+          })}
+        </div>
 
-        {error ? (
-          <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
-            {error}
-          </p>
-        ) : null}
+        <div className="mt-4 flex gap-2">
+          <input
+            type="text"
+            value={customAllergen}
+            onChange={(e) => setCustomAllergen(e.target.value)}
+            placeholder="Add custom allergen (e.g. sesame)"
+            className="flex-1 rounded-xl border border-[#dcd6cf] bg-white px-3.5 py-2 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a]"
+          />
+          <button
+            type="button"
+            onClick={addCustomAllergen}
+            className="rounded-xl border border-[#dcd6cf] px-4 py-2 text-sm font-medium text-[#1a1715] hover:border-[#ba3f0a] hover:text-[#ba3f0a]"
+          >
+            Add
+          </button>
+        </div>
 
-        {message ? (
-          <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-700">
-            {message}
-          </p>
-        ) : null}
-
-        <button
-          type="submit"
-          disabled={saving}
-          className="rounded-lg bg-orange-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
-        >
-          {saving ? "Saving..." : "Save profile"}
-        </button>
-      </form>
-    </div>
+        <p className="mt-5 text-sm text-[#6b625b]">
+          Genie never adds dishes that contain these.
+        </p>
+      </section>
+    </form>
   );
 }

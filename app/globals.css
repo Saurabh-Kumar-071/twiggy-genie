@@ -1,8 +1,17 @@
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #faf7f4;
+  --surface: #ffffff;
+  --sand: #f0ece7;
+  --border: #e6dfd8;
+  --foreground: #1a1715;
+  --muted: #6b625b;
+  --brand: #ba3f0a;
+  --brand-hover: #9a3412;
+  --brand-soft: #fff2eb;
+  --success: #15803d;
+  --upcoming: #dcd6cf;
 }
 
 @theme inline {
@@ -12,15 +21,57 @@
   --font-mono: var(--font-geist-mono);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
-
+html,
 body {
   background: var(--background);
   color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+}
+
+body {
+  font-family: var(--font-geist-sans), system-ui, -apple-system, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+
+@keyframes twiggy-shimmer {
+  0% {
+    background-position: 200% 0;
+  }
+  100% {
+    background-position: -200% 0;
+  }
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    #f0ece7 25%,
+    #f8f4f0 50%,
+    #f0ece7 75%
+  );
+  background-size: 200% 100%;
+  animation: twiggy-shimmer 1.6s ease-in-out infinite;
+}
+
+@keyframes twiggy-dot-bounce {
+  0%,
+  80%,
+  100% {
+    transform: translateY(0);
+    opacity: 0.4;
+  }
+  40% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.genie-dot {
+  animation: twiggy-dot-bounce 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .skeleton,
+  .genie-dot {
+    animation: none;
+  }
 }

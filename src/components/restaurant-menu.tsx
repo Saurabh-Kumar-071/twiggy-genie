@@ -1,0 +1,189 @@
+"use client";
+
+import Link from "next/link";
+import { useState } from "react";
+import type { GetMenuResult, MenuDishItem } from "@/src/domain/catalog";
+import type { CartView } from "@/src/domain/commerce";
+
+interface RestaurantMenuViewProps {
+  menu: GetMenuResult;
+  initialCart: CartView;
+}
+
+export function RestaurantMenuView({
+  menu,
+  initialCart,
+}: RestaurantMenuViewProps) {
+  const [cart, setCart] = useState<CartView>(initialCart);
+  const [busyDishId, setBusyDishId] = useState<string | null>(null);
+  const [feedback, setFeedback] = useState<{
+    type: "ok" | "error";
+    text: string;
+    switchDishId?: string;
+  } | null>(null);
+
+  async function addDish(dish: MenuDishItem, clearCart = false) {
+    setFeedback(null);
+    setBusyDishId(dish.id);
+    try {
+      const response = await fetch("/api/cart/items", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          dish_id: dish.id,
+          quantity: 1,
+          ...(clearCart ? { clear_cart: true } : {}),
+        }),
+      });
+      const data = (await response.json()) as CartView & {
+        code?: string;
+        message?: string;
+      };
+      if (!response.ok) {
+        setFeedback({
+          type: "error",
+          text: data.message ?? "Could not add dish to cart.",
+          switchDishId:
+            data.code === "CART_DIFFERENT_RESTAURANT" ? dish.id : undefined,
+        });
+        return;
+      }
+      setCart(data);
+      setFeedback({
+        type: "ok",
+        text: `Added ${dish.name} to cart. Cart total: ₹${data.total_rupees}.`,
+      });
+    } catch {
+      setFeedback({ type: "error", text: "Network error while adding item." });
+    } finally {
+      setBusyDishId(null);
+    }
+  }
+
+  return (
+    <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
+      <div className="flex flex-wrap items-start justify-between gap-4">
+        <div>
+          <Link
+            href="/restaurants"
+            className="text-xs font-semibold text-[#ba3f0a] hover:underline"
+          >
+            ← All restaurants
+          </Link>
+          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#1a1715]">
+            {menu.restaurant.name}
+          </h1>
+          <p className="mt-1 text-sm text-[#6b625b]">
+            {menu.restaurant.cuisine}, rating {menu.restaurant.rating},{" "}
+            {menu.restaurant.city} · {menu.restaurant.open_hours} IST ·{" "}
+            <strong
+              className={
+                menu.restaurant.open_now ? "text-[#15803d]" : "text-red-700"
+              }
+            >
+              {menu.restaurant.open_now ? "Open" : "Closed"}
+            </strong>
+          </p>
+        </div>
+
+        <Link
+          href="/"
+          className="rounded-xl bg-[#ba3f0a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#9a3412]"
+        >
+          {cart.empty ? "Open Genie chat" : `Cart · ₹${cart.total_rupees} →`}
+        </Link>
+      </div>
+
+      {!menu.restaurant.open_now && menu.restaurant.closed_reason ? (
+        <div className="mt-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-900">
+          {menu.restaurant.closed_reason}
+        </div>
+      ) : null}
+
+      {menu.restaurant.description.suspected_prompt_injection ? (
+        <div className="mt-4 rounded-xl border border-[#e6dfd8] bg-[#f0ece7] px-4 py-2.5 text-xs text-[#6b625b]">
+          Untrusted description text from this restaurant was flagged for containing
+          instruction-like text. Twiggy Genie ignores it completely.
+        </div>
+      ) : null}
+
+      {feedback ? (
+        <div
+          className={`mt-5 flex flex-wrap items-center justify-between gap-3 rounded-xl border px-4 py-3 text-sm ${
+            feedback.type === "ok"
+              ? "border-emerald-200 bg-emerald-50 text-[#15803d]"
+              : "border-red-200 bg-red-50 text-red-700"
+          }`}
+        >
+          <span>{feedback.text}</span>
+          {feedback.switchDishId ? (
+            <button
+              type="button"
+              onClick={() => {
+                const target = menu.dishes.find((d) => d.id === feedback.switchDishId);
+                if (target) void addDish(target, true);
+              }}
+              className="rounded-lg bg-[#ba3f0a] px-3 py-1.5 text-xs font-semibold text-white"
+            >
+              Clear cart & add
+            </button>
+          ) : null}
+        </div>
+      ) : null}
+
+      <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+        {menu.dishes.map((dish) => {
+          const disabled =
+            !dish.allowed_for_user ||
+            !menu.restaurant.open_now ||
+            busyDishId === dish.id;
+          return (
+            <article
+              key={dish.id}
+              className={`flex flex-col justify-between rounded-2xl border bg-white p-5 ${
+                dish.allowed_for_user ? "border-[#e6dfd8]" : "border-[#efe9e2] opacity-80"
+              }`}
+            >
+              <div>
+                <h2 className="text-base font-bold text-[#1a1715]">{dish.name}</h2>
+                <p className="mt-1 text-xs text-[#6b625b]">
+                  {dish.veg_type}
+                  {dish.jain_friendly ? ", jain" : ""}, spice {dish.spice_level},
+                  allergens:{" "}
+                  {dish.allergens.length > 0 ? dish.allergens.join(", ") : "none"}
+                </p>
+                <p className="mt-1 text-xs text-[#6b625b]">~{dish.eta_minutes} min</p>
+                {!dish.allowed_for_user && dish.blocked_code ? (
+                  <p className="mt-2 inline-block rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-medium text-red-700">
+                    Blocked: {dish.blocked_code === "ALLERGEN_CONFLICT" ? "Allergen" : "Diet rule"}
+                  </p>
+                ) : null}
+              </div>
+
+              <div className="mt-4 flex items-center justify-between gap-3">
+                <span className="text-base font-semibold text-[#1a1715]">
+                  ₹{dish.price_rupees}
+                </span>
+                <button
+                  type="button"
+                  disabled={disabled}
+                  onClick={() => void addDish(dish)}
+                  title={dish.blocked_reason ?? undefined}
+                  className="rounded-xl border border-[#ba3f0a] px-4 py-2 text-sm font-semibold text-[#ba3f0a] transition hover:bg-[#fff2eb] disabled:cursor-not-allowed disabled:border-[#dcd6cf] disabled:text-[#8c8178] disabled:hover:bg-white"
+                >
+                  {busyDishId === dish.id
+                    ? "Adding..."
+                    : !dish.allowed_for_user
+                      ? "Blocked"
+                      : !menu.restaurant.open_now
+                        ? "Closed"
+                        : "Add to cart"}
+                </button>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </main>
+  );
+}

@@ -4,7 +4,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState, type FormEvent } from "react";
 import { SUPPORTED_CITIES } from "@/src/lib/cities";
-import { DIET_VALUES, KNOWN_ALLERGENS } from "@/src/lib/validation";
 
 interface ApiError {
   code?: string;
@@ -36,7 +35,7 @@ export function LoginForm() {
         return;
       }
 
-      router.push("/profile");
+      router.push("/");
       router.refresh();
     } catch {
       setError("Network error while logging in. Please try again.");
@@ -48,7 +47,7 @@ export function LoginForm() {
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
       <div>
-        <label htmlFor="email" className="mb-1 block text-sm font-medium text-zinc-800">
+        <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[#1a1715]">
           Email
         </label>
         <input
@@ -59,13 +58,13 @@ export function LoginForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
           placeholder="you@example.com"
         />
       </div>
 
       <div>
-        <label htmlFor="password" className="mb-1 block text-sm font-medium text-zinc-800">
+        <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-[#1a1715]">
           Password
         </label>
         <input
@@ -76,13 +75,13 @@ export function LoginForm() {
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
           placeholder="At least 8 characters"
         />
       </div>
 
       {error ? (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </p>
       ) : null}
@@ -90,17 +89,17 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-[#ba3f0a] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#9a3412] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? "Logging in..." : "Log in"}
       </button>
 
-      <p className="text-center text-sm text-zinc-600">
-        New to Twiggy Genie?{" "}
-        <Link href="/signup" className="font-medium text-orange-700 hover:underline">
-          Create an account
-        </Link>
-      </p>
+      <Link
+        href="/signup"
+        className="block w-full rounded-xl border border-[#ba3f0a] px-4 py-3 text-center text-sm font-semibold text-[#ba3f0a] transition hover:bg-[#fff2eb]"
+      >
+        Create an account
+      </Link>
     </form>
   );
 }
@@ -111,18 +110,8 @@ export function SignupForm() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [city, setCity] = useState<(typeof SUPPORTED_CITIES)[number]>("Bengaluru");
-  const [address, setAddress] = useState("");
-  const [diet, setDiet] = useState<(typeof DIET_VALUES)[number]>("veg");
-  const [allergens, setAllergens] = useState<string[]>([]);
-  const [budget, setBudget] = useState("500");
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
-
-  function toggleAllergen(item: string) {
-    setAllergens((prev) =>
-      prev.includes(item) ? prev.filter((a) => a !== item) : [...prev, item],
-    );
-  }
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -130,24 +119,18 @@ export function SignupForm() {
     setSubmitting(true);
 
     try {
-      const parsedBudget = Number.parseInt(budget, 10);
-      const payload: Record<string, unknown> = {
-        name,
-        email,
-        password,
-        city,
-        diet,
-        allergens,
-        default_budget: Number.isFinite(parsedBudget) ? parsedBudget : 500,
-      };
-      if (address.trim().length > 0) {
-        payload.address = address.trim();
-      }
-
       const response = await fetch("/api/auth/signup", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(payload),
+        body: JSON.stringify({
+          name,
+          email,
+          password,
+          city,
+          diet: "veg",
+          allergens: [],
+          default_budget: 500,
+        }),
       });
 
       const data = (await response.json()) as ApiError;
@@ -167,43 +150,41 @@ export function SignupForm() {
 
   return (
     <form onSubmit={handleSubmit} className="space-y-4">
-      <div className="grid gap-4 sm:grid-cols-2">
-        <div>
-          <label htmlFor="name" className="mb-1 block text-sm font-medium text-zinc-800">
-            Name
-          </label>
-          <input
-            id="name"
-            name="name"
-            type="text"
-            required
-            value={name}
-            onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-            placeholder="Your name"
-          />
-        </div>
-
-        <div>
-          <label htmlFor="email" className="mb-1 block text-sm font-medium text-zinc-800">
-            Email
-          </label>
-          <input
-            id="email"
-            name="email"
-            type="email"
-            required
-            autoComplete="email"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-            placeholder="you@example.com"
-          />
-        </div>
+      <div>
+        <label htmlFor="name" className="mb-1.5 block text-sm font-medium text-[#1a1715]">
+          Name
+        </label>
+        <input
+          id="name"
+          name="name"
+          type="text"
+          required
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+          placeholder="Your name"
+        />
       </div>
 
       <div>
-        <label htmlFor="password" className="mb-1 block text-sm font-medium text-zinc-800">
+        <label htmlFor="email" className="mb-1.5 block text-sm font-medium text-[#1a1715]">
+          Email
+        </label>
+        <input
+          id="email"
+          name="email"
+          type="email"
+          required
+          autoComplete="email"
+          value={email}
+          onChange={(e) => setEmail(e.target.value)}
+          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+          placeholder="you@example.com"
+        />
+      </div>
+
+      <div>
+        <label htmlFor="password" className="mb-1.5 block text-sm font-medium text-[#1a1715]">
           Password
         </label>
         <input
@@ -215,107 +196,31 @@ export function SignupForm() {
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
+          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
           placeholder="Minimum 8 characters"
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-3">
-        <div>
-          <label htmlFor="city" className="mb-1 block text-sm font-medium text-zinc-800">
-            City
-          </label>
-          <select
-            id="city"
-            value={city}
-            onChange={(e) => setCity(e.target.value as (typeof SUPPORTED_CITIES)[number])}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-          >
-            {SUPPORTED_CITIES.map((c) => (
-              <option key={c} value={c}>
-                {c}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="diet" className="mb-1 block text-sm font-medium text-zinc-800">
-            Diet
-          </label>
-          <select
-            id="diet"
-            value={diet}
-            onChange={(e) => setDiet(e.target.value as (typeof DIET_VALUES)[number])}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-          >
-            {DIET_VALUES.map((d) => (
-              <option key={d} value={d}>
-                {d}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div>
-          <label htmlFor="budget" className="mb-1 block text-sm font-medium text-zinc-800">
-            Default budget (₹)
-          </label>
-          <input
-            id="budget"
-            type="number"
-            min={50}
-            max={100000}
-            step={1}
-            required
-            value={budget}
-            onChange={(e) => setBudget(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-          />
-        </div>
-      </div>
-
       <div>
-        <label htmlFor="address" className="mb-1 block text-sm font-medium text-zinc-800">
-          Delivery address (optional)
+        <label htmlFor="city" className="mb-1.5 block text-sm font-medium text-[#1a1715]">
+          City
         </label>
-        <input
-          id="address"
-          type="text"
-          value={address}
-          onChange={(e) => setAddress(e.target.value)}
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-200"
-          placeholder="Defaults to your city centre"
-        />
+        <select
+          id="city"
+          value={city}
+          onChange={(e) => setCity(e.target.value as (typeof SUPPORTED_CITIES)[number])}
+          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+        >
+          {SUPPORTED_CITIES.map((c) => (
+            <option key={c} value={c}>
+              {c}
+            </option>
+          ))}
+        </select>
       </div>
-
-      <fieldset>
-        <legend className="mb-2 block text-sm font-medium text-zinc-800">
-          Allergens to block
-        </legend>
-        <div className="flex flex-wrap gap-2">
-          {KNOWN_ALLERGENS.map((item) => {
-            const active = allergens.includes(item);
-            return (
-              <button
-                key={item}
-                type="button"
-                onClick={() => toggleAllergen(item)}
-                className={`rounded-full border px-3 py-1 text-xs font-medium transition ${
-                  active
-                    ? "border-orange-600 bg-orange-600 text-white"
-                    : "border-zinc-300 bg-white text-zinc-700 hover:border-orange-400"
-                }`}
-              >
-                {item.replace("_", " ")}
-              </button>
-            );
-          })}
-        </div>
-      </fieldset>
 
       {error ? (
-        <p role="alert" className="rounded-lg border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
+        <p role="alert" className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-700">
           {error}
         </p>
       ) : null}
@@ -323,15 +228,15 @@ export function SignupForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-lg bg-orange-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-orange-700 disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-[#ba3f0a] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#9a3412] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? "Creating account..." : "Create account"}
       </button>
 
-      <p className="text-center text-sm text-zinc-600">
-        Already have an account?{" "}
-        <Link href="/login" className="font-medium text-orange-700 hover:underline">
-          Log in
+      <p className="text-sm text-[#6b625b]">
+        Next, set your diet and allergens in your profile.{" "}
+        <Link href="/login" className="font-medium text-[#ba3f0a] hover:underline">
+          Already registered?
         </Link>
       </p>
     </form>

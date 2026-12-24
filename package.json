@@ -13,8 +13,10 @@
     "db:seed": "tsx src/db/seed.ts"
   },
   "dependencies": {
+    "@ai-sdk/google": "^4.0.148",
     "@modelcontextprotocol/sdk": "^1.32.3",
     "@neondatabase/serverless": "^1.2.2",
+    "ai": "^7.1.18",
     "drizzle-orm": "^0.45.4",
     "next": "16.5.3",
     "react": "19.3.1",

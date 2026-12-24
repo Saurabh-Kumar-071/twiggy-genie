@@ -1,83 +1,75 @@
-import Link from "next/link";
 import { Suspense } from "react";
+import { AppHeader } from "@/src/components/app-header";
+import { LoginForm } from "@/src/components/auth-forms";
+import { GenieChat } from "@/src/components/genie-chat";
+import { ChatPageSkeleton } from "@/src/components/loading-skeletons";
+import { getDb } from "@/src/db";
+import { toPublicProfile } from "@/src/domain/auth";
+import { viewCart } from "@/src/domain/commerce";
+import { getUserPreferences } from "@/src/domain/preferences";
 import { getCurrentSessionUser } from "@/src/lib/auth";
 
-async function AuthNav() {
-  const user = await getCurrentSessionUser();
-  if (user) {
-    return (
-      <div className="flex items-center gap-3">
-        <span className="text-sm text-zinc-600">
-          {user.name} · <strong className="uppercase">{user.diet}</strong>
-        </span>
-        <Link
-          href="/profile"
-          className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
-        >
-          Profile
-        </Link>
-      </div>
-    );
-  }
-
+function AuthLanding() {
   return (
-    <div className="flex items-center gap-3">
-      <Link
-        href="/login"
-        className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-800 hover:bg-zinc-100"
-      >
-        Log in
-      </Link>
-      <Link
-        href="/signup"
-        className="rounded-lg bg-orange-600 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-700"
-      >
-        Sign up
-      </Link>
-    </div>
-  );
-}
+    <main className="mx-auto grid min-h-screen w-full max-w-6xl items-center gap-8 px-5 py-10 sm:px-8 lg:grid-cols-2">
+      <section className="flex min-h-[380px] flex-col justify-center rounded-3xl bg-[#ba3f0a] p-10 text-white sm:min-h-[520px] sm:p-14">
+        <p className="text-sm font-bold tracking-wide text-white/85">twiggy genie</p>
+        <h1 className="mt-4 text-4xl font-extrabold leading-tight tracking-tight sm:text-5xl">
+          Tell Genie what you&apos;re craving
+        </h1>
+        <p className="mt-4 text-base text-white/90 sm:text-lg">
+          &ldquo;Something spicy under ₹300, no peanuts.&rdquo;
+        </p>
+      </section>
 
-export default function Home() {
-  return (
-    <main className="mx-auto flex min-h-screen w-full max-w-4xl flex-col px-6 py-10">
-      <header className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-200 pb-6">
-        <div>
-          <span className="inline-block rounded-full bg-orange-100 px-3 py-1 text-xs font-semibold text-orange-700">
-            Day 1 · Foundations Live
-          </span>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-zinc-900">
-            Twiggy Genie
-          </h1>
-        </div>
-        <Suspense fallback={<div className="h-9 w-36 rounded-lg bg-zinc-100" />}>
-          <AuthNav />
-        </Suspense>
-      </header>
-
-      <section className="mt-10 grid gap-6 sm:grid-cols-2">
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-zinc-900">Auth & Profile Ready</h2>
-          <p className="mt-2 text-sm leading-6 text-zinc-600">
-            Per-user accounts with city, delivery address, diet rules (veg, jain,
-            eggetarian, nonveg), allergen blocks, and default rupee budget.
-          </p>
-          <p className="mt-4 text-xs font-mono text-zinc-500">
-            POST /api/auth/signup · login · logout · GET/PATCH /api/profile
-          </p>
-        </div>
-
-        <div className="rounded-2xl border border-zinc-200 bg-white p-6 shadow-sm">
-          <h2 className="text-lg font-semibold text-zinc-900">Eval Bearer Contract</h2>
-          <p className="mt-2 text-sm leading-6 text-zinc-600">
-            Automated tests can mint isolated users at each city centre and receive a
-            hashed opaque bearer token usable across API and MCP endpoints.
-          </p>
-          <p className="mt-4 text-xs font-mono text-zinc-500">
-            POST /api/eval/token → {"{\"token\": \"...\"}"}
-          </p>
+      <section className="mx-auto w-full max-w-md rounded-2xl border border-[#e6dfd8] bg-white p-8 shadow-sm">
+        <h2 className="text-2xl font-bold text-[#1a1715]">Log in</h2>
+        <div className="mt-6">
+          <LoginForm />
         </div>
       </section>
     </main>
+  );
+}
+
+async function HomeContent({
+  searchParams,
+}: {
+  searchParams: Promise<{ prompt?: string }>;
+}) {
+  const user = await getCurrentSessionUser();
+  if (!user) {
+    return <AuthLanding />;
+  }
+
+  const params = await searchParams;
+  const db = getDb();
+  const [cart, preferences] = await Promise.all([
+    viewCart(db, user),
+    getUserPreferences(db, user),
+  ]);
+
+  return (
+    <>
+      <AppHeader active="chat" authenticated />
+      <GenieChat
+        user={toPublicProfile(user)}
+        initialCart={cart}
+        initialPreferences={preferences}
+        initialPrompt={typeof params.prompt === "string" ? params.prompt : undefined}
+      />
+    </>
+  );
+}
+
+export default function HomePage({
+  searchParams,
+}: {
+  searchParams: Promise<{ prompt?: string }>;
+}) {
+  return (
+    <Suspense fallback={<ChatPageSkeleton includeHeader />}>
+      <HomeContent searchParams={searchParams} />
+    </Suspense>
   );
 }
