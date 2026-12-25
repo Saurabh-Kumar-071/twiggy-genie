@@ -71,6 +71,29 @@ export type GenieStreamEvent =
     }
   | { type: "error"; code: string; message: string };
 
+export interface ExecutedToolLog {
+  name: string;
+  summary: string;
+  is_error: boolean;
+  error_code: string | null;
+  output_preview: unknown;
+}
+
+export function buildToolDigestForSynthesis(logs: readonly ExecutedToolLog[]): string {
+  if (logs.length === 0) {
+    return "No tools were called yet.";
+  }
+  return logs
+    .map((entry, idx) => {
+      const status = entry.is_error
+        ? `ERROR(${entry.error_code ?? "ERROR"})`
+        : "OK";
+      const snippet = JSON.stringify(entry.output_preview ?? {}).slice(0, 360);
+      return `${idx + 1}. ${entry.name} [${status}] ${entry.summary} -> ${snippet}`;
+    })
+    .join("\n");
+}
+
 export function createGenieNdjsonStream(params: {
   db: AppDb;
   user: UserRow;
@@ -86,6 +109,7 @@ export function createGenieNdjsonStream(params: {
       let closed = false;
       let toolCallCount = 0;
       let closeMcp: (() => Promise<void>) | null = null;
+      const toolLogs: ExecutedToolLog[] = [];
 
       const emit = (event: GenieStreamEvent) => {
         if (closed) return;
@@ -109,6 +133,13 @@ export function createGenieNdjsonStream(params: {
               emit({ type: "tool_start", ...event });
             },
             onToolResult: (event) => {
+              toolLogs.push({
+                name: event.name,
+                summary: event.summary,
+                is_error: event.is_error,
+                error_code: event.error_code,
+                output_preview: event.output_preview,
+              });
               emit({ type: "tool_result", ...event });
             },
             onCartChanged: () => {
@@ -131,19 +162,63 @@ export function createGenieNdjsonStream(params: {
           system,
           messages: modelMessages,
           tools: bridge.tools,
-          stopWhen: stepCountIs(8),
+          stopWhen: stepCountIs(10),
         });
 
+        let emittedText = "";
         for await (const textPart of result.textStream) {
           if (textPart.length > 0) {
+            emittedText += textPart;
             emit({ type: "text_delta", text: textPart });
           }
         }
 
-        const [usage, finishReason] = await Promise.all([
+        let [usage, finishReason] = await Promise.all([
           result.totalUsage,
           result.finishReason,
         ]);
+
+        let inputTokens = usage.inputTokens ?? 0;
+        let outputTokens = usage.outputTokens ?? 0;
+        let totalTokens = usage.totalTokens ?? 0;
+
+        // Guaranteed no-empty-reply synthesis when the tool loop hits the step cap (fixes I20).
+        if (emittedText.trim().length === 0) {
+          const digest = buildToolDigestForSynthesis(toolLogs);
+          const synthesis = streamText({
+            model: google(modelId),
+            system: `${system}\n\nFINAL REPLY ONLY: Do not call any tools. Summarize clearly for the user using ONLY the verified tool results below. If nothing matched their constraints, explain plainly and suggest a practical next step (such as slightly increasing the price limit or changing cuisine).`,
+            messages: [
+              ...modelMessages,
+              {
+                role: "user",
+                content: `Summarize these tool results in 2-3 clear sentences for my last request:\n${digest}`,
+              },
+            ],
+          });
+
+          for await (const textPart of synthesis.textStream) {
+            if (textPart.length > 0) {
+              emittedText += textPart;
+              emit({ type: "text_delta", text: textPart });
+            }
+          }
+
+          [usage, finishReason] = await Promise.all([
+            synthesis.totalUsage,
+            synthesis.finishReason,
+          ]);
+          inputTokens += usage.inputTokens ?? 0;
+          outputTokens += usage.outputTokens ?? 0;
+          totalTokens += usage.totalTokens ?? 0;
+
+          if (emittedText.trim().length === 0) {
+            emit({
+              type: "text_delta",
+              text: "I checked the available safe menus but couldn't find an exact match for all your filters. Try slightly increasing your budget or asking for another cuisine.",
+            });
+          }
+        }
 
         emit({
           type: "done",
@@ -151,9 +226,9 @@ export function createGenieNdjsonStream(params: {
           tool_call_count: toolCallCount,
           finish_reason: finishReason,
           usage: {
-            input_tokens: usage.inputTokens ?? 0,
-            output_tokens: usage.outputTokens ?? 0,
-            total_tokens: usage.totalTokens ?? 0,
+            input_tokens: inputTokens,
+            output_tokens: outputTokens,
+            total_tokens: totalTokens,
           },
         });
       } catch (error) {

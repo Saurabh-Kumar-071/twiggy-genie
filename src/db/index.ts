@@ -13,7 +13,16 @@ export function getDb(): AppDb {
     return cachedDb;
   }
   const connectionString = getDatabaseUrl();
-  cachedPool = new Pool({ connectionString });
+  cachedPool = new Pool({
+    connectionString,
+    idleTimeoutMillis: 10_000,
+    allowExitOnIdle: true,
+  });
+  // Handle transient Neon idle WebSocket disconnects without crashing the server
+  // or printing the pool object (which holds the connection string).
+  cachedPool.on("error", () => {
+    // Pool automatically discards the broken client and reconnects on next query.
+  });
   cachedDb = drizzle(cachedPool, { schema });
   return cachedDb;
 }
