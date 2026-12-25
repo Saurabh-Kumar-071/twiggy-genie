@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { RestaurantSearchItem } from "@/src/domain/catalog";
-import { RatingBadge } from "@/src/components/food-badges";
+import { getCuisineTheme, RatingBadge } from "@/src/components/food-badges";
 
 interface RestaurantsBrowserProps {
   city: string;
@@ -97,50 +97,82 @@ export function RestaurantsBrowser({
         </div>
       ) : (
         <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-          {visible.map((restaurant) => (
-            <article
-              key={restaurant.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#e6dfd8] bg-white p-5 shadow-[0_1px_3px_rgba(26,23,21,0.04)] transition hover:-translate-y-0.5 hover:border-[#d4c8be] hover:shadow-[0_6px_18px_rgba(26,23,21,0.06)]"
-            >
-              <div>
-                <div className="flex items-start justify-between gap-2">
-                  <h2 className="text-lg font-bold leading-snug text-[#1a1715]">
-                    {restaurant.name}
-                  </h2>
-                  <RatingBadge rating={restaurant.rating} />
-                </div>
-                <p className="mt-1 text-sm text-[#6b625b]">{restaurant.cuisine}</p>
-                <div className="mt-4 flex items-center justify-between text-xs">
-                  <span className="text-[#6b625b] tabular-nums">
-                    {restaurant.estimated_eta_range_minutes
-                      ? `${restaurant.estimated_eta_range_minutes.min}–${restaurant.estimated_eta_range_minutes.max} min · ${restaurant.distance_km} km`
-                      : `${restaurant.distance_km} km away`}
-                  </span>
-                  <span
-                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold ${
-                      restaurant.open_now
-                        ? "bg-emerald-50 text-[#15803d]"
-                        : "bg-[#f0ece7] text-[#6b625b]"
-                    }`}
-                  >
-                    <span
-                      className={`h-1.5 w-1.5 rounded-full ${
-                        restaurant.open_now ? "bg-[#15803d]" : "bg-[#8c8178]"
-                      }`}
-                    />
-                    {restaurant.open_now ? "Open" : "Closed"}
-                  </span>
-                </div>
-              </div>
-
-              <Link
-                href={`/restaurants/${restaurant.id}`}
-                className="mt-5 block w-full rounded-xl border border-[#ba3f0a] px-4 py-2.5 text-center text-sm font-semibold text-[#ba3f0a] transition hover:bg-[#fff2eb]"
+          {visible.map((restaurant) => {
+            const theme = getCuisineTheme(restaurant.cuisine);
+            const popularDish = restaurant.matching_safe_dishes[0] ?? null;
+            return (
+              <article
+                key={restaurant.id}
+                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e6dfd8] bg-white shadow-[0_2px_6px_rgba(26,23,21,0.04)] transition hover:-translate-y-0.5 hover:border-[#d4c8be] hover:shadow-[0_10px_24px_rgba(26,23,21,0.08)]"
               >
-                View menu
-              </Link>
-            </article>
-          ))}
+                <div>
+                  <div
+                    className={`flex items-center justify-between bg-gradient-to-r ${theme.gradient} px-5 py-3.5`}
+                  >
+                    <div className="flex items-center gap-2.5">
+                      <span aria-hidden="true" className="text-2xl leading-none">
+                        {theme.emoji}
+                      </span>
+                      <div>
+                        <p className="text-xs font-semibold text-[#1a1715]">
+                          {restaurant.cuisine}
+                        </p>
+                        <p className="text-[11px] text-[#6b625b]">{theme.tagline}</p>
+                      </div>
+                    </div>
+                    <RatingBadge rating={restaurant.rating} />
+                  </div>
+
+                  <div className="p-5 pb-0">
+                    <div className="flex items-start justify-between gap-2">
+                      <h2 className="text-lg font-bold leading-snug text-[#1a1715]">
+                        {restaurant.name}
+                      </h2>
+                      <span
+                        className={`inline-flex shrink-0 items-center gap-1.5 rounded-full px-2.5 py-0.5 text-[11px] font-semibold ${
+                          restaurant.open_now
+                            ? "bg-emerald-50 text-[#15803d]"
+                            : "bg-[#f0ece7] text-[#6b625b]"
+                        }`}
+                      >
+                        <span
+                          className={`h-1.5 w-1.5 rounded-full ${
+                            restaurant.open_now ? "bg-[#15803d]" : "bg-[#8c8178]"
+                          }`}
+                        />
+                        {restaurant.open_now ? "Open" : "Closed"}
+                      </span>
+                    </div>
+
+                    <p className="mt-2 text-xs text-[#6b625b] tabular-nums">
+                      {restaurant.estimated_eta_range_minutes
+                        ? `${restaurant.estimated_eta_range_minutes.min}–${restaurant.estimated_eta_range_minutes.max} min · ${restaurant.distance_km} km`
+                        : `${restaurant.distance_km} km away`}
+                    </p>
+
+                    {popularDish ? (
+                      <p className="mt-3 rounded-xl bg-[#faf7f4] px-3 py-2 text-xs text-[#3d3631]">
+                        <span className="font-semibold text-[#ba3f0a]">Popular:</span>{" "}
+                        {popularDish.name} ·{" "}
+                        <span className="font-semibold tabular-nums">
+                          ₹{popularDish.price_rupees}
+                        </span>
+                      </p>
+                    ) : null}
+                  </div>
+                </div>
+
+                <div className="p-5">
+                  <Link
+                    href={`/restaurants/${restaurant.id}`}
+                    className="block w-full rounded-xl border border-[#ba3f0a] px-4 py-2.5 text-center text-sm font-semibold text-[#ba3f0a] transition hover:bg-[#ba3f0a] hover:text-white"
+                  >
+                    View menu
+                  </Link>
+                </div>
+              </article>
+            );
+          })}
         </div>
       )}
     </main>

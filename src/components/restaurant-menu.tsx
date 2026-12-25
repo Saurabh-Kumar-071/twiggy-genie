@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { GetMenuResult, MenuDishItem } from "@/src/domain/catalog";
 import type { CartView } from "@/src/domain/commerce";
-import { SpiceLabel, VegBadge } from "@/src/components/food-badges";
+import { getCuisineTheme, RatingBadge, SpiceLabel, VegBadge } from "@/src/components/food-badges";
 
 interface RestaurantMenuViewProps {
   menu: GetMenuResult;
@@ -95,9 +95,13 @@ export function RestaurantMenuView({
     }
   }
 
+  const theme = getCuisineTheme(menu.restaurant.cuisine);
+
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
-      <div className="flex flex-wrap items-start justify-between gap-4">
+      <div
+        className={`flex flex-wrap items-center justify-between gap-5 rounded-3xl border border-[#e6dfd8] bg-gradient-to-r ${theme.gradient} p-6 sm:p-7`}
+      >
         <div>
           <Link
             href="/restaurants"
@@ -105,20 +109,37 @@ export function RestaurantMenuView({
           >
             ← All restaurants
           </Link>
-          <h1 className="mt-2 text-3xl font-bold tracking-tight text-[#1a1715]">
-            {menu.restaurant.name}
-          </h1>
-          <p className="mt-1 text-sm text-[#6b625b]">
-            {menu.restaurant.cuisine}, rating {menu.restaurant.rating},{" "}
-            {menu.restaurant.city} · {menu.restaurant.open_hours} IST ·{" "}
-            <strong
-              className={
-                menu.restaurant.open_now ? "text-[#15803d]" : "text-red-700"
-              }
+          <div className="mt-3 flex items-center gap-3">
+            <span
+              aria-hidden="true"
+              className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-white/80 text-2xl shadow-xs"
             >
-              {menu.restaurant.open_now ? "Open" : "Closed"}
-            </strong>
-          </p>
+              {theme.emoji}
+            </span>
+            <div>
+              <h1 className="text-2xl font-extrabold tracking-tight text-[#1a1715] sm:text-3xl">
+                {menu.restaurant.name}
+              </h1>
+              <div className="mt-1 flex flex-wrap items-center gap-2 text-xs text-[#544c45] sm:text-sm">
+                <span>{menu.restaurant.cuisine}</span>
+                <span>·</span>
+                <RatingBadge rating={menu.restaurant.rating} />
+                <span>·</span>
+                <span>{menu.restaurant.city}</span>
+                <span>·</span>
+                <span className="tabular-nums">{menu.restaurant.open_hours} IST</span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-full px-2.5 py-0.5 text-xs font-semibold ${
+                    menu.restaurant.open_now
+                      ? "bg-emerald-50 text-[#15803d]"
+                      : "bg-red-50 text-red-700"
+                  }`}
+                >
+                  {menu.restaurant.open_now ? "Open" : "Closed"}
+                </span>
+              </div>
+            </div>
+          </div>
         </div>
 
         <div className="flex flex-wrap items-center gap-2.5">
@@ -127,14 +148,14 @@ export function RestaurantMenuView({
               type="button"
               disabled={groupBusy}
               onClick={startGroupOrder}
-              className="rounded-xl border border-[#ba3f0a] px-4 py-2.5 text-sm font-semibold text-[#ba3f0a] transition hover:bg-[#fff2eb] disabled:opacity-60"
+              className="rounded-xl border border-[#ba3f0a] bg-white/90 px-4 py-2.5 text-sm font-semibold text-[#ba3f0a] transition hover:bg-[#fff2eb] disabled:opacity-60"
             >
               {groupBusy ? "Creating…" : "Start group order"}
             </button>
           ) : null}
           <Link
             href="/"
-            className="rounded-xl bg-[#ba3f0a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#9a3412]"
+            className="rounded-xl bg-[#ba3f0a] px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition hover:bg-[#9a3412]"
           >
             {cart.empty ? "Open Genie chat" : `Cart · ₹${cart.total_rupees} →`}
           </Link>

@@ -122,33 +122,3 @@ export async function loadDataset(dataDir = path.resolve(process.cwd(), "data"))
 
   return { restaurants, dishes };
 }
-
-export const DEMO_ACCOUNT_PROFILES = [
-  {
-    id: "user-demo-veg",
-    email: "veg@twiggy.demo",
-    name: "Asha Veg",
-    city: "Bengaluru" as const,
-    diet: "veg" as const,
-    allergens: ["peanut"],
-    defaultBudget: 500,
-  },
-  {
-    id: "user-demo-jain",
-    email: "jain@twiggy.demo",
-    name: "Rohan Jain",
-    city: "Mumbai" as const,
-    diet: "jain" as const,
-    allergens: [] as string[],
-    defaultBudget: 600,
-  },
-  {
-    id: "user-demo-nonveg",
-    email: "nonveg@twiggy.demo",
-    name: "Vikram Nonveg",
-    city: "Chennai" as const,
-    diet: "nonveg" as const,
-    allergens: ["shellfish"],
-    defaultBudget: 1200,
-  },
-];

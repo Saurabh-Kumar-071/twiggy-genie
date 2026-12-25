@@ -58,7 +58,6 @@ Order food safely from **any AI assistant over MCP**, through the **Commerce RES
    NEXT_PUBLIC_APP_URL=http://localhost:3000
    GOOGLE_GENERATIVE_AI_API_KEY=your_gemini_api_key_here
    GEMINI_MODEL=gemini-3.5-flash-lite
-   SEED_DEMO_PASSWORD=TwiggyDemo#2026
    ORDER_STAGE_SECONDS=20
    OPEN_METEO_BASE_URL=https://api.open-meteo.com/v1/forecast
    ```
@@ -73,19 +72,7 @@ Order food safely from **any AI assistant over MCP**, through the **Commerce RES
    ```bash
    npm run dev
    ```
-   Open `http://localhost:3000`.
-
----
-
-## Test Logins (seeded with `SEED_DEMO_PASSWORD`)
-
-| Email | City | Diet | Blocked Allergens | Default Budget |
-| :--- | :--- | :--- | :--- | :---: |
-| `veg@twiggy.demo` | Bengaluru | `veg` | `peanut` | ₹500 |
-| `jain@twiggy.demo` | Mumbai | `jain` | *(none)* | ₹600 |
-| `nonveg@twiggy.demo` | Chennai | `nonveg` | `shellfish` | ₹1,200 |
-
-*(Use the password configured in `SEED_DEMO_PASSWORD` when you seeded the database; defaults to the placeholder in `.env.example`.)*
+   Open `http://localhost:3000` and create an account (or mint a bearer token via `POST /api/eval/token`).
 
 ---
 

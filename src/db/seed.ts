@@ -1,10 +1,8 @@
 import { config as loadEnv } from "dotenv";
 import { sql } from "drizzle-orm";
 import { closeDb, getDb } from "@/src/db";
-import { dishes, restaurants, users } from "@/src/db/schema";
-import { DEMO_ACCOUNT_PROFILES, loadDataset } from "@/src/db/seed-loader";
-import { getCityCenter } from "@/src/lib/cities";
-import { hashPassword } from "@/src/lib/crypto";
+import { dishes, restaurants } from "@/src/db/schema";
+import { loadDataset } from "@/src/db/seed-loader";
 
 loadEnv({ path: ".env.local" });
 loadEnv();
@@ -56,48 +54,6 @@ async function main(): Promise<void> {
             rating: sql`excluded.rating`,
           },
         });
-    }
-
-    const demoPassword = process.env.SEED_DEMO_PASSWORD?.trim();
-    if (demoPassword && demoPassword.length >= 8) {
-      const passwordHash = await hashPassword(demoPassword);
-      for (const profile of DEMO_ACCOUNT_PROFILES) {
-        const center = getCityCenter(profile.city);
-        await tx
-          .insert(users)
-          .values({
-            id: profile.id,
-            email: profile.email,
-            passwordHash,
-            name: profile.name,
-            city: profile.city,
-            address: center.defaultAddress,
-            lat: center.lat,
-            lng: center.lng,
-            diet: profile.diet,
-            allergens: profile.allergens,
-            defaultBudget: profile.defaultBudget,
-            isEvalUser: false,
-          })
-          .onConflictDoUpdate({
-            target: users.email,
-            set: {
-              name: sql`excluded.name`,
-              city: sql`excluded.city`,
-              address: sql`excluded.address`,
-              lat: sql`excluded.lat`,
-              lng: sql`excluded.lng`,
-              diet: sql`excluded.diet`,
-              allergens: sql`excluded.allergens`,
-              defaultBudget: sql`excluded.default_budget`,
-              passwordHash: sql`excluded.password_hash`,
-              updatedAt: new Date(),
-            },
-          });
-      }
-      console.log(`Seeded ${DEMO_ACCOUNT_PROFILES.length} demo accounts.`);
-    } else {
-      console.log("Skipped demo accounts (set SEED_DEMO_PASSWORD with >= 8 chars to seed them).");
     }
   });
 

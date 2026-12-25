@@ -11,7 +11,7 @@ import {
   GenieThinkingBubble,
   InlineSpinner,
 } from "@/src/components/loading-skeletons";
-import { VegBadge } from "@/src/components/food-badges";
+import { getCuisineTheme, VegBadge } from "@/src/components/food-badges";
 import { OrderTrackerCard } from "@/src/components/order-tracker-card";
 import {
   speakGenieReply,
@@ -414,31 +414,35 @@ export function GenieChat({
           className="flex-1 space-y-4 overflow-y-auto pr-1"
         >
           {messages.length === 0 ? (
-            <div className="flex h-full flex-col justify-center py-8">
-              <p className="inline-flex w-fit items-center rounded-full bg-[#fff2eb] px-3 py-1 text-xs font-semibold text-[#ba3f0a]">
-                {user.city} · {user.diet} · Budget ₹{user.default_budget}
-              </p>
-              <h1 className="mt-3 text-3xl font-bold tracking-tight text-[#1a1715]">
-                Tell Genie what you&apos;re craving
-              </h1>
-              <p className="mt-2 max-w-lg text-sm leading-6 text-[#6b625b]">
-                Genie uses the exact same 8 MCP tools to search menus, block{" "}
-                {user.allergens.length > 0
-                  ? user.allergens.join(", ")
-                  : "unsafe allergens"}
-                , preview your cart, and confirm before placing any order.
-              </p>
+            <div className="flex h-full flex-col justify-center py-4">
+              <div className="rounded-3xl border border-[#f2dfd2] bg-gradient-to-br from-[#fff5ed] via-[#fcf7f3] to-[#fdeee2] p-6 sm:p-7">
+                <p className="inline-flex w-fit items-center rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#ba3f0a] ring-1 ring-inset ring-[#f1d5c2]">
+                  {user.city} · {user.diet} · Budget ₹{user.default_budget}
+                </p>
+                <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#1a1715]">
+                  What are we craving, {user.name.split(" ")[0]}?
+                </h1>
+                <p className="mt-2 max-w-lg text-sm leading-6 text-[#5c534c]">
+                  Speak or type in English or Hinglish. Genie filters out{" "}
+                  {user.allergens.length > 0
+                    ? user.allergens.join(", ")
+                    : "unsafe allergens"}
+                  , checks live hours, and always previews before ordering.
+                </p>
 
-              {initialPreferences.usual ? (
-                <button
-                  type="button"
-                  onClick={() => void sendPrompt(initialPreferences.usual!.prompt_text)}
-                  className="mt-5 w-fit rounded-xl border border-[#ba3f0a] bg-[#fff2eb] px-4 py-2.5 text-left text-sm font-medium text-[#ba3f0a] transition hover:bg-[#ffe4d6]"
-                >
-                  Your usual from {initialPreferences.usual.restaurant_name}? (₹
-                  {initialPreferences.usual.total_rupees})
-                </button>
-              ) : null}
+                {initialPreferences.usual ? (
+                  <button
+                    type="button"
+                    onClick={() => void sendPrompt(initialPreferences.usual!.prompt_text)}
+                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#ba3f0a] px-4 py-2.5 text-left text-sm font-semibold text-white shadow-xs transition hover:bg-[#9a3412]"
+                  >
+                    <span>Order your usual from {initialPreferences.usual.restaurant_name}</span>
+                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs tabular-nums">
+                      ₹{initialPreferences.usual.total_rupees}
+                    </span>
+                  </button>
+                ) : null}
+              </div>
 
               <div className="mt-5 flex flex-wrap gap-2">
                 {starterChips.map((chip) => (
@@ -446,7 +450,7 @@ export function GenieChat({
                     key={chip}
                     type="button"
                     onClick={() => void sendPrompt(chip)}
-                    className="rounded-full border border-[#dcd6cf] bg-white px-4 py-2 text-sm text-[#1a1715] transition hover:border-[#ba3f0a] hover:text-[#ba3f0a]"
+                    className="rounded-full border border-[#dcd6cf] bg-white px-4 py-2 text-sm text-[#1a1715] shadow-[0_1px_2px_rgba(26,23,21,0.03)] transition hover:border-[#ba3f0a] hover:bg-[#fff2eb] hover:text-[#ba3f0a]"
                   >
                     {chip}
                   </button>
@@ -455,25 +459,42 @@ export function GenieChat({
 
               {initialSuggestions && initialSuggestions.suggestions.length > 0 ? (
                 <div className="mt-6 rounded-2xl border border-[#e6dfd8] bg-[#faf7f4] p-4">
-                  <p className="text-xs font-semibold text-[#ba3f0a]">
-                    {initialSuggestions.headline}
-                  </p>
-                  <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
-                    {initialSuggestions.suggestions.map((s) => (
-                      <button
-                        key={s.dish_id}
-                        type="button"
-                        onClick={() => void sendPrompt(s.prompt_text)}
-                        className="rounded-xl border border-[#e6dfd8] bg-white px-3 py-2 text-left text-xs transition hover:border-[#ba3f0a]"
-                      >
-                        <p className="font-semibold text-[#1a1715]">
-                          {s.dish_name} · ₹{s.price_rupees}
-                        </p>
-                        <p className="mt-0.5 text-[#6b625b]">
-                          {s.restaurant_name} · ~{s.eta_minutes} min · {s.reason}
-                        </p>
-                      </button>
-                    ))}
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold text-[#ba3f0a]">
+                      {initialSuggestions.headline}
+                    </p>
+                    <span className="text-[11px] text-[#7a7068]">Tap to order</span>
+                  </div>
+                  <div className="mt-2.5 grid gap-2.5 sm:grid-cols-2">
+                    {initialSuggestions.suggestions.map((s) => {
+                      const theme = getCuisineTheme(s.cuisine);
+                      return (
+                        <button
+                          key={s.dish_id}
+                          type="button"
+                          onClick={() => void sendPrompt(s.prompt_text)}
+                          className="group flex items-center gap-3 rounded-xl border border-[#e6dfd8] bg-white px-3.5 py-2.5 text-left text-xs transition hover:-translate-y-0.5 hover:border-[#ba3f0a] hover:shadow-xs"
+                        >
+                          <span
+                            aria-hidden="true"
+                            className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br ${theme.gradient} text-lg`}
+                          >
+                            {theme.emoji}
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-semibold text-[#1a1715] group-hover:text-[#ba3f0a]">
+                              {s.dish_name}
+                            </p>
+                            <p className="mt-0.5 truncate text-[#6b625b]">
+                              {s.restaurant_name} · ~{s.eta_minutes} min
+                            </p>
+                          </div>
+                          <span className="shrink-0 font-bold text-[#1a1715] tabular-nums">
+                            ₹{s.price_rupees}
+                          </span>
+                        </button>
+                      );
+                    })}
                   </div>
                 </div>
               ) : null}

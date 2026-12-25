@@ -89,17 +89,17 @@ export function LoginForm() {
       <button
         type="submit"
         disabled={submitting}
-        className="w-full rounded-xl bg-[#ba3f0a] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#9a3412] disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-[#ba3f0a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#9a3412] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {submitting ? "Logging in..." : "Log in"}
       </button>
 
-      <Link
-        href="/signup"
-        className="block w-full rounded-xl border border-[#ba3f0a] px-4 py-3 text-center text-sm font-semibold text-[#ba3f0a] transition hover:bg-[#fff2eb]"
-      >
-        Create an account
-      </Link>
+      <p className="pt-1 text-center text-sm text-[#6b625b]">
+        New to Twiggy Genie?{" "}
+        <Link href="/signup" className="font-medium text-[#ba3f0a] hover:underline">
+          Create an account
+        </Link>
+      </p>
     </form>
   );
 }

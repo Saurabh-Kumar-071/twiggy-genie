@@ -77,3 +77,68 @@ export function formatStatusLabel(status: string): string {
       return status;
   }
 }
+
+export interface CuisineTheme {
+  gradient: string;
+  emoji: string;
+  tagline: string;
+}
+
+export function getCuisineTheme(cuisine: string): CuisineTheme {
+  switch (cuisine.trim().toLowerCase()) {
+    case "south indian":
+      return {
+        gradient: "from-[#eef7ec] via-[#f6f8f1] to-[#fbf7ef]",
+        emoji: "🥘",
+        tagline: "Crisp & comforting",
+      };
+    case "north indian":
+      return {
+        gradient: "from-[#fdf1df] via-[#fcf5ea] to-[#fbf7f2]",
+        emoji: "🍛",
+        tagline: "Rich & aromatic",
+      };
+    case "chinese":
+      return {
+        gradient: "from-[#fcebe6] via-[#fbf2ee] to-[#faf6f3]",
+        emoji: "🍜",
+        tagline: "Wok-tossed & fiery",
+      };
+    case "biryani":
+      return {
+        gradient: "from-[#fbf0d6] via-[#fbf5e6] to-[#faf7f2]",
+        emoji: "🍲",
+        tagline: "Slow-cooked dum",
+      };
+    case "street food":
+      return {
+        gradient: "from-[#fdecd9] via-[#fcf3e8] to-[#faf7f3]",
+        emoji: "🥟",
+        tagline: "Tangy & bold",
+      };
+    case "healthy":
+      return {
+        gradient: "from-[#e9f5ee] via-[#f2f9f5] to-[#f8fbf9]",
+        emoji: "🥗",
+        tagline: "Fresh & light",
+      };
+    case "desserts":
+      return {
+        gradient: "from-[#fae9ef] via-[#fcf2f5] to-[#faf7f8]",
+        emoji: "🍨",
+        tagline: "Sweet & warm",
+      };
+    case "seafood":
+      return {
+        gradient: "from-[#e6f3f6] via-[#f1f8fa] to-[#f7fbfc]",
+        emoji: "🍤",
+        tagline: "Coastal & zesty",
+      };
+    default:
+      return {
+        gradient: "from-[#f6efe8] via-[#faf6f2] to-[#fbf9f6]",
+        emoji: "🍽️",
+        tagline: "Freshly made",
+      };
+  }
+}
