@@ -98,10 +98,10 @@ export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile })
   return (
     <form
       onSubmit={handleSave}
-      className="mx-auto grid w-full max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2"
+      className="mx-auto grid w-full max-w-6xl min-w-0 gap-5 px-4 py-6 sm:gap-6 sm:px-8 sm:py-8 lg:grid-cols-2"
     >
       {/* Left card: Profile basics */}
-      <section className="rounded-2xl border border-[#e6dfd8] bg-white p-7">
+      <section className="min-w-0 rounded-2xl border border-[#e6dfd8] bg-white p-5 sm:p-7">
         <div className="flex items-start justify-between gap-4">
           <div>
             <h1 className="text-2xl font-bold text-[#1a1715]">Your profile</h1>
@@ -127,7 +127,7 @@ export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile })
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+              className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-4 py-2.5 text-base text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 sm:py-3 sm:text-sm"
             />
           </div>
 
@@ -141,7 +141,7 @@ export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile })
               required
               value={address}
               onChange={(e) => setAddress(e.target.value)}
-              className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+              className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-4 py-2.5 text-base text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 sm:py-3 sm:text-sm"
             />
           </div>
 
@@ -153,7 +153,7 @@ export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile })
               id="profile-city"
               value={city}
               onChange={(e) => setCity(e.target.value)}
-              className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+              className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-4 py-2.5 text-base text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 sm:py-3 sm:text-sm"
             >
               {SUPPORTED_CITIES.map((c) => (
                 <option key={c} value={c}>
@@ -176,7 +176,7 @@ export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile })
               required
               value={budget}
               onChange={(e) => setBudget(e.target.value)}
-              className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+              className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-4 py-2.5 text-base text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 sm:py-3 sm:text-sm"
             />
           </div>
 
@@ -203,7 +203,7 @@ export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile })
       </section>
 
       {/* Right card: Diet & Allergens */}
-      <section className="h-fit rounded-2xl border border-[#e6dfd8] bg-white p-7">
+      <section className="h-fit min-w-0 rounded-2xl border border-[#e6dfd8] bg-white p-5 sm:p-7">
         <h2 className="text-xl font-bold text-[#1a1715]">Diet</h2>
         <div className="mt-4 flex flex-wrap gap-2.5">
           {DIET_VALUES.map((d) => {
@@ -248,18 +248,18 @@ export function ProfileForm({ initialUser }: { initialUser: PublicUserProfile })
           })}
         </div>
 
-        <div className="mt-4 flex gap-2">
+        <div className="mt-4 flex min-w-0 gap-2">
           <input
             type="text"
             value={customAllergen}
             onChange={(e) => setCustomAllergen(e.target.value)}
             placeholder="Add custom allergen (e.g. sesame)"
-            className="flex-1 rounded-xl border border-[#dcd6cf] bg-white px-3.5 py-2 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a]"
+            className="min-w-0 flex-1 rounded-xl border border-[#dcd6cf] bg-white px-3.5 py-2 text-base text-[#1a1715] outline-none focus:border-[#ba3f0a] sm:text-sm"
           />
           <button
             type="button"
             onClick={addCustomAllergen}
-            className="rounded-xl border border-[#dcd6cf] px-4 py-2 text-sm font-medium text-[#1a1715] hover:border-[#ba3f0a] hover:text-[#ba3f0a]"
+            className="shrink-0 rounded-xl border border-[#dcd6cf] px-4 py-2 text-sm font-medium text-[#1a1715] hover:border-[#ba3f0a] hover:text-[#ba3f0a]"
           >
             Add
           </button>

@@ -58,7 +58,7 @@ export function LoginForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+          className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-4 py-2.5 text-base text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 sm:py-3 sm:text-sm"
           placeholder="you@example.com"
         />
       </div>
@@ -75,7 +75,7 @@ export function LoginForm() {
           autoComplete="current-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+          className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-4 py-2.5 text-base text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 sm:py-3 sm:text-sm"
           placeholder="At least 8 characters"
         />
       </div>
@@ -161,7 +161,7 @@ export function SignupForm() {
           required
           value={name}
           onChange={(e) => setName(e.target.value)}
-          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+          className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-4 py-2.5 text-base text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 sm:py-3 sm:text-sm"
           placeholder="Your name"
         />
       </div>
@@ -178,7 +178,7 @@ export function SignupForm() {
           autoComplete="email"
           value={email}
           onChange={(e) => setEmail(e.target.value)}
-          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+          className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-4 py-2.5 text-base text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 sm:py-3 sm:text-sm"
           placeholder="you@example.com"
         />
       </div>
@@ -196,7 +196,7 @@ export function SignupForm() {
           autoComplete="new-password"
           value={password}
           onChange={(e) => setPassword(e.target.value)}
-          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+          className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-4 py-2.5 text-base text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 sm:py-3 sm:text-sm"
           placeholder="Minimum 8 characters"
         />
       </div>
@@ -209,7 +209,7 @@ export function SignupForm() {
           id="city"
           value={city}
           onChange={(e) => setCity(e.target.value as (typeof SUPPORTED_CITIES)[number])}
-          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15"
+          className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-4 py-2.5 text-base text-[#1a1715] outline-none focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 sm:py-3 sm:text-sm"
         >
           {SUPPORTED_CITIES.map((c) => (
             <option key={c} value={c}>

@@ -13,9 +13,9 @@ export function AuthShell({ mode, title, subtitle, children }: AuthShellProps) {
   const isLogin = mode === "login";
 
   return (
-    <div className="flex min-h-screen flex-col bg-[#faf7f4]">
-      <header className="mx-auto flex w-full max-w-5xl items-center justify-between px-6 py-5 sm:px-8">
-        <Link href="/" className="inline-flex items-center gap-2 text-[#1a1715]">
+    <div className="flex min-h-dvh flex-col overflow-x-clip bg-[#faf7f4]">
+      <header className="mx-auto flex w-full max-w-5xl items-center justify-between gap-3 px-4 py-4 sm:px-8 sm:py-5">
+        <Link href="/" className="inline-flex shrink-0 items-center gap-2 whitespace-nowrap text-[#1a1715]">
           <span aria-hidden="true" className="h-2 w-2 rounded-full bg-[#ba3f0a]" />
           <span className="text-[15px] font-bold tracking-tight">
             twiggy <span className="font-medium text-[#6b625b]">genie</span>
@@ -24,14 +24,14 @@ export function AuthShell({ mode, title, subtitle, children }: AuthShellProps) {
 
         <Link
           href={isLogin ? "/signup" : "/login"}
-          className="text-sm font-medium text-[#6b625b] transition hover:text-[#1a1715]"
+          className="shrink-0 whitespace-nowrap text-sm font-medium text-[#6b625b] transition hover:text-[#1a1715]"
         >
           {isLogin ? "Create account" : "Log in"}
         </Link>
       </header>
 
-      <main className="mx-auto grid w-full max-w-5xl flex-1 items-center gap-12 px-6 pb-14 pt-4 sm:px-8 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
-        <section className="max-w-lg">
+      <main className="mx-auto grid w-full max-w-5xl min-w-0 flex-1 items-center gap-8 px-4 pb-12 pt-3 sm:gap-12 sm:px-8 sm:pb-14 sm:pt-4 lg:grid-cols-[1.08fr_0.92fr] lg:gap-16">
+        <section className="min-w-0 max-w-lg">
           <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#8c8178]">
             Order over chat or MCP
           </p>
@@ -84,7 +84,7 @@ export function AuthShell({ mode, title, subtitle, children }: AuthShellProps) {
           </p>
         </section>
 
-        <section className="mx-auto w-full max-w-[400px] rounded-2xl border border-[#e6dfd8] bg-white p-7 shadow-[0_12px_32px_rgba(26,23,21,0.05)] sm:p-8 lg:ml-auto lg:mr-0">
+        <section className="mx-auto w-full min-w-0 max-w-[400px] rounded-2xl border border-[#e6dfd8] bg-white p-6 shadow-[0_12px_32px_rgba(26,23,21,0.05)] sm:p-8 lg:ml-auto lg:mr-0">
           <h2 className="text-xl font-semibold tracking-[-0.02em] text-[#1a1715]">
             {title}
           </h2>

@@ -4,14 +4,14 @@ function SkeletonBlock({ className }: { className: string }) {
 
 export function ChatPageSkeleton({ includeHeader = false }: { includeHeader?: boolean }) {
   return (
-    <div role="status" aria-label="Loading Twiggy Genie" className="flex min-h-screen flex-col">
+    <div role="status" aria-label="Loading Twiggy Genie" className="flex min-h-dvh flex-col overflow-x-clip">
       {includeHeader ? (
         <div className="border-b border-[#e6dfd8] bg-white">
-          <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between px-5 sm:px-8">
-            <span className="text-lg font-extrabold tracking-tight text-[#ba3f0a] sm:text-xl">
+          <div className="mx-auto flex h-14 w-full max-w-6xl items-center justify-between gap-3 px-4 sm:h-16 sm:px-8">
+            <span className="shrink-0 whitespace-nowrap text-base font-extrabold tracking-tight text-[#ba3f0a] sm:text-xl">
               twiggy genie
             </span>
-            <div className="flex items-center gap-5">
+            <div className="hidden items-center gap-5 sm:flex">
               <SkeletonBlock className="h-4 w-10 rounded-full" />
               <SkeletonBlock className="h-4 w-20 rounded-full" />
               <SkeletonBlock className="h-4 w-12 rounded-full" />
@@ -21,8 +21,8 @@ export function ChatPageSkeleton({ includeHeader = false }: { includeHeader?: bo
         </div>
       ) : null}
 
-      <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-5 py-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_360px]">
-        <section className="flex min-h-[620px] flex-col justify-between rounded-2xl border border-[#e6dfd8] bg-white p-5 sm:p-6">
+      <div className="mx-auto grid w-full max-w-6xl min-w-0 flex-1 gap-5 px-4 py-4 sm:gap-6 sm:px-8 sm:py-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <section className="flex min-h-[calc(100dvh-13rem)] min-w-0 flex-col justify-between rounded-2xl border border-[#e6dfd8] bg-white p-4 sm:min-h-[620px] sm:p-6">
           <div className="space-y-5">
             <div className="flex items-center gap-3">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[#fff2eb]">
@@ -34,9 +34,9 @@ export function ChatPageSkeleton({ includeHeader = false }: { includeHeader?: bo
             <SkeletonBlock className="h-4 w-2/3 rounded-full" />
             <SkeletonBlock className="h-4 w-1/2 rounded-full" />
             <div className="flex flex-wrap gap-2 pt-3">
-              <SkeletonBlock className="h-9 w-52 rounded-full" />
-              <SkeletonBlock className="h-9 w-44 rounded-full" />
-              <SkeletonBlock className="h-9 w-32 rounded-full" />
+              <SkeletonBlock className="h-9 w-44 max-w-full rounded-full" />
+              <SkeletonBlock className="h-9 w-36 max-w-full rounded-full" />
+              <SkeletonBlock className="h-9 w-28 max-w-full rounded-full" />
             </div>
           </div>
 
@@ -72,9 +72,9 @@ export function ChatPageSkeleton({ includeHeader = false }: { includeHeader?: bo
 
 export function RestaurantsSkeleton() {
   return (
-    <main role="status" aria-label="Loading restaurants" className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
+    <main role="status" aria-label="Loading restaurants" className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <SkeletonBlock className="h-9 w-72" />
+        <SkeletonBlock className="h-9 w-56 max-w-full sm:w-72" />
         <SkeletonBlock className="h-10 w-full sm:w-72" />
       </div>
 
@@ -109,12 +109,12 @@ export function RestaurantsSkeleton() {
 
 export function MenuSkeleton() {
   return (
-    <main role="status" aria-label="Loading menu" className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
+    <main role="status" aria-label="Loading menu" className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
-        <div className="space-y-2.5">
+        <div className="min-w-0 space-y-2.5">
           <SkeletonBlock className="h-3.5 w-28 rounded-full" />
-          <SkeletonBlock className="h-9 w-56" />
-          <SkeletonBlock className="h-4 w-72 rounded-full" />
+          <SkeletonBlock className="h-9 w-52 max-w-full sm:w-56" />
+          <SkeletonBlock className="h-4 w-60 max-w-full rounded-full sm:w-72" />
         </div>
         <SkeletonBlock className="h-10 w-36" />
       </div>

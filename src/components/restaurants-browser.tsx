@@ -56,9 +56,9 @@ export function RestaurantsBrowser({
   }, [filter, initialRestaurants, query]);
 
   return (
-    <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
+    <main className="mx-auto w-full max-w-6xl min-w-0 px-4 py-6 sm:px-8 sm:py-8">
       <div className="flex flex-wrap items-end justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight text-[#1a1715]">
+        <h1 className="text-2xl font-bold tracking-tight text-[#1a1715] sm:text-3xl">
           Restaurants in {city}
         </h1>
         <input
@@ -66,7 +66,7 @@ export function RestaurantsBrowser({
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder="Search restaurant, cuisine, or dish…"
-          className="w-full rounded-xl border border-[#dcd6cf] bg-white px-4 py-2 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] sm:w-72"
+          className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-4 py-2 text-base text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] sm:w-72 sm:text-sm"
         />
       </div>
 
@@ -103,7 +103,7 @@ export function RestaurantsBrowser({
             return (
               <article
                 key={restaurant.id}
-                className="flex flex-col justify-between overflow-hidden rounded-2xl border border-[#e6dfd8] bg-white shadow-[0_2px_6px_rgba(26,23,21,0.04)] transition hover:-translate-y-0.5 hover:border-[#d4c8be] hover:shadow-[0_10px_24px_rgba(26,23,21,0.08)]"
+                className="flex min-w-0 flex-col justify-between overflow-hidden rounded-2xl border border-[#e6dfd8] bg-white shadow-[0_2px_6px_rgba(26,23,21,0.04)] transition hover:-translate-y-0.5 hover:border-[#d4c8be] hover:shadow-[0_10px_24px_rgba(26,23,21,0.08)]"
               >
                 <div>
                   <div

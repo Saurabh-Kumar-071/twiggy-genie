@@ -190,12 +190,12 @@ export function GroupOrderView({
   }
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2">
+    <main className="mx-auto grid w-full max-w-6xl min-w-0 gap-5 px-4 py-6 sm:gap-6 sm:px-8 sm:py-8 lg:grid-cols-2">
       {/* Left card: Share link + friend add form */}
-      <div className="space-y-6">
-        <section className="rounded-2xl border border-[#e6dfd8] bg-white p-7">
+      <div className="min-w-0 space-y-5 sm:space-y-6">
+        <section className="min-w-0 rounded-2xl border border-[#e6dfd8] bg-white p-5 sm:p-7">
           <div className="flex flex-wrap items-start justify-between gap-2">
-            <h1 className="text-2xl font-bold text-[#1a1715]">{group.title}</h1>
+            <h1 className="min-w-0 break-words text-xl font-bold text-[#1a1715] sm:text-2xl">{group.title}</h1>
             <span
               className={`rounded-full px-2.5 py-0.5 text-xs font-semibold ${
                 group.status === "OPEN"
@@ -212,7 +212,7 @@ export function GroupOrderView({
             type="text"
             readOnly
             value={shareUrl}
-            className="mt-2 w-full rounded-xl border border-[#dcd6cf] bg-[#faf7f4] px-4 py-3 text-sm text-[#1a1715] outline-none"
+            className="mt-2 w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-[#faf7f4] px-3.5 py-2.5 text-base text-[#1a1715] outline-none sm:px-4 sm:py-3 sm:text-sm"
           />
           <button
             type="button"
@@ -233,7 +233,7 @@ export function GroupOrderView({
         </section>
 
         {group.status === "OPEN" ? (
-          <section className="rounded-2xl border border-[#e6dfd8] bg-white p-7">
+          <section className="min-w-0 rounded-2xl border border-[#e6dfd8] bg-white p-5 sm:p-7">
             <h2 className="text-lg font-bold text-[#1a1715]">Add your item</h2>
             <p className="mt-0.5 text-xs text-[#6b625b]">
               From {group.restaurant.name} ({group.restaurant.cuisine},{" "}
@@ -256,7 +256,7 @@ export function GroupOrderView({
                     value={participantName}
                     onChange={(e) => setParticipantName(e.target.value)}
                     placeholder="e.g. Aman"
-                    className="w-full rounded-xl border border-[#dcd6cf] px-3 py-2 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a]"
+                    className="w-full min-w-0 rounded-xl border border-[#dcd6cf] px-3 py-2 text-base text-[#1a1715] outline-none focus:border-[#ba3f0a] sm:text-sm"
                   />
                 </div>
                 <div>
@@ -272,7 +272,7 @@ export function GroupOrderView({
                     onChange={(e) =>
                       setDiet(e.target.value as (typeof DIET_VALUES)[number])
                     }
-                    className="w-full rounded-xl border border-[#dcd6cf] bg-white px-3 py-2 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a]"
+                    className="w-full min-w-0 rounded-xl border border-[#dcd6cf] bg-white px-3 py-2 text-base text-[#1a1715] outline-none focus:border-[#ba3f0a] sm:text-sm"
                   >
                     {DIET_VALUES.map((d) => (
                       <option key={d} value={d}>
@@ -283,8 +283,8 @@ export function GroupOrderView({
                 </div>
               </div>
 
-              <div className="grid gap-3 sm:grid-cols-[1fr_92px]">
-                <div>
+              <div className="grid min-w-0 gap-3 sm:grid-cols-[1fr_92px]">
+                <div className="min-w-0">
                   <label
                     htmlFor="guest-dish"
                     className="mb-1 block text-xs font-medium text-[#1a1715]"
@@ -295,7 +295,7 @@ export function GroupOrderView({
                     id="guest-dish"
                     value={dishId}
                     onChange={(e) => setDishId(e.target.value)}
-                    className="w-full rounded-xl border border-[#dcd6cf] bg-white px-3 py-2 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a]"
+                    className="w-full min-w-0 max-w-full rounded-xl border border-[#dcd6cf] bg-white px-3 py-2 text-base text-[#1a1715] outline-none focus:border-[#ba3f0a] sm:text-sm"
                   >
                     {group.menu.map((dish) => (
                       <option key={dish.id} value={dish.id}>
@@ -321,7 +321,7 @@ export function GroupOrderView({
                     onChange={(e) =>
                       setQuantity(Math.max(1, Number.parseInt(e.target.value, 10) || 1))
                     }
-                    className="w-full rounded-xl border border-[#dcd6cf] px-3 py-2 text-sm text-[#1a1715] outline-none focus:border-[#ba3f0a]"
+                    className="w-full min-w-0 rounded-xl border border-[#dcd6cf] px-3 py-2 text-base text-[#1a1715] outline-none focus:border-[#ba3f0a] sm:text-sm"
                   />
                 </div>
               </div>
@@ -364,7 +364,7 @@ export function GroupOrderView({
       </div>
 
       {/* Right card: Shared cart + host checkout */}
-      <section className="h-fit rounded-2xl border border-[#e6dfd8] bg-white p-7">
+      <section className="h-fit min-w-0 rounded-2xl border border-[#e6dfd8] bg-white p-5 sm:p-7">
         <h2 className="text-xl font-bold text-[#1a1715]">Shared cart</h2>
         <p className="mt-1 text-sm text-[#6b625b]">From {group.restaurant.name}</p>
 

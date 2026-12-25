@@ -406,20 +406,20 @@ export function GenieChat({
       : [];
 
   return (
-    <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-5 py-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_360px]">
+    <div className="mx-auto grid w-full max-w-6xl min-w-0 flex-1 gap-5 px-4 py-4 sm:gap-6 sm:px-8 sm:py-6 lg:grid-cols-[minmax(0,1fr)_360px]">
       {/* Left: Genie Streaming Chat + Tool Trace (G1) */}
-      <section className="flex min-h-[620px] flex-col rounded-2xl border border-[#e6dfd8] bg-white p-5 shadow-[0_1px_3px_rgba(26,23,21,0.04)] sm:p-6">
+      <section className="flex min-h-[calc(100dvh-13rem)] min-w-0 flex-col rounded-2xl border border-[#e6dfd8] bg-white p-4 shadow-[0_1px_3px_rgba(26,23,21,0.04)] sm:min-h-[620px] sm:p-6">
         <div
           ref={scrollRef}
-          className="flex-1 space-y-4 overflow-y-auto pr-1"
+          className="min-w-0 flex-1 space-y-4 overflow-y-auto overflow-x-hidden pr-0.5 sm:pr-1"
         >
           {messages.length === 0 ? (
-            <div className="flex h-full flex-col justify-center py-4">
-              <div className="rounded-3xl border border-[#f2dfd2] bg-gradient-to-br from-[#fff5ed] via-[#fcf7f3] to-[#fdeee2] p-6 sm:p-7">
-                <p className="inline-flex w-fit items-center rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#ba3f0a] ring-1 ring-inset ring-[#f1d5c2]">
+            <div className="flex h-full flex-col justify-center py-2 sm:py-4">
+              <div className="rounded-2xl border border-[#f2dfd2] bg-gradient-to-br from-[#fff5ed] via-[#fcf7f3] to-[#fdeee2] p-5 sm:rounded-3xl sm:p-7">
+                <p className="inline-flex w-fit max-w-full flex-wrap items-center rounded-full bg-white/90 px-3 py-1 text-xs font-semibold text-[#ba3f0a] ring-1 ring-inset ring-[#f1d5c2]">
                   {user.city} · {user.diet} · Budget ₹{user.default_budget}
                 </p>
-                <h1 className="mt-3 text-3xl font-extrabold tracking-tight text-[#1a1715]">
+                <h1 className="mt-3 text-2xl font-extrabold tracking-tight text-[#1a1715] sm:text-3xl">
                   What are we craving, {user.name.split(" ")[0]}?
                 </h1>
                 <p className="mt-2 max-w-lg text-sm leading-6 text-[#5c534c]">
@@ -434,23 +434,25 @@ export function GenieChat({
                   <button
                     type="button"
                     onClick={() => void sendPrompt(initialPreferences.usual!.prompt_text)}
-                    className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[#ba3f0a] px-4 py-2.5 text-left text-sm font-semibold text-white shadow-xs transition hover:bg-[#9a3412]"
+                    className="mt-4 flex w-full max-w-full flex-wrap items-center justify-between gap-2 rounded-xl bg-[#ba3f0a] px-4 py-2.5 text-left text-sm font-semibold text-white shadow-xs transition hover:bg-[#9a3412] sm:inline-flex sm:w-auto sm:justify-start"
                   >
-                    <span>Order your usual from {initialPreferences.usual.restaurant_name}</span>
-                    <span className="rounded-full bg-white/20 px-2 py-0.5 text-xs tabular-nums">
+                    <span className="min-w-0 break-words">
+                      Order your usual from {initialPreferences.usual.restaurant_name}
+                    </span>
+                    <span className="shrink-0 rounded-full bg-white/20 px-2 py-0.5 text-xs tabular-nums">
                       ₹{initialPreferences.usual.total_rupees}
                     </span>
                   </button>
                 ) : null}
               </div>
 
-              <div className="mt-5 flex flex-wrap gap-2">
+              <div className="mt-4 flex flex-wrap gap-2 sm:mt-5">
                 {starterChips.map((chip) => (
                   <button
                     key={chip}
                     type="button"
                     onClick={() => void sendPrompt(chip)}
-                    className="rounded-full border border-[#dcd6cf] bg-white px-4 py-2 text-sm text-[#1a1715] shadow-[0_1px_2px_rgba(26,23,21,0.03)] transition hover:border-[#ba3f0a] hover:bg-[#fff2eb] hover:text-[#ba3f0a]"
+                    className="max-w-full rounded-full border border-[#dcd6cf] bg-white px-3.5 py-2 text-left text-xs text-[#1a1715] shadow-[0_1px_2px_rgba(26,23,21,0.03)] transition hover:border-[#ba3f0a] hover:bg-[#fff2eb] hover:text-[#ba3f0a] sm:px-4 sm:text-sm"
                   >
                     {chip}
                   </button>
@@ -504,7 +506,7 @@ export function GenieChat({
               if (turn.role === "user") {
                 return (
                   <div key={turn.id} className="flex justify-end">
-                    <div className="max-w-[82%] rounded-2xl bg-[#1a1715] px-4 py-3 text-sm leading-relaxed text-white">
+                    <div className="max-w-[85%] break-words rounded-2xl bg-[#1a1715] px-4 py-3 text-sm leading-relaxed text-white">
                       {turn.content}
                     </div>
                   </div>
@@ -546,7 +548,7 @@ export function GenieChat({
                                 </span>
                               </button>
                               {isExpanded ? (
-                                <pre className="mt-2 max-h-44 overflow-auto rounded-lg bg-[#f0ece7] p-2.5 text-[11px] text-[#1a1715]">
+                                <pre className="mt-2 max-h-44 max-w-full overflow-auto rounded-lg bg-[#f0ece7] p-2.5 text-[11px] text-[#1a1715]">
                                   {JSON.stringify(
                                     {
                                       args: trace.args,
@@ -565,7 +567,7 @@ export function GenieChat({
                   ) : null}
 
                   {turn.content ? (
-                    <div className="max-w-[85%] whitespace-pre-wrap rounded-2xl bg-[#f0ece7] px-4 py-3 text-sm leading-relaxed text-[#1a1715]">
+                    <div className="max-w-[88%] break-words whitespace-pre-wrap rounded-2xl bg-[#f0ece7] px-4 py-3 text-sm leading-relaxed text-[#1a1715]">
                       {turn.content}
                       {turn.streaming ? (
                         <span className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-[#ba3f0a] align-middle" />
@@ -635,14 +637,14 @@ export function GenieChat({
           {voiceNotice ? <span className="text-[#ba3f0a]">{voiceNotice}</span> : null}
         </div>
 
-        <form onSubmit={handleFormSubmit} className="mt-2.5 flex items-center gap-2.5">
+        <form onSubmit={handleFormSubmit} className="mt-2.5 flex min-w-0 items-center gap-2 sm:gap-2.5">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={sending}
             placeholder="Type or speak your order"
-            className="flex-1 rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 disabled:opacity-60"
+            className="min-w-0 flex-1 rounded-xl border border-[#dcd6cf] bg-white px-3.5 py-2.5 text-base text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 disabled:opacity-60 sm:px-4 sm:py-3 sm:text-sm"
           />
           <VoiceMicButton
             lang={voiceLang}
@@ -656,7 +658,7 @@ export function GenieChat({
           <button
             type="submit"
             disabled={sending || !input.trim()}
-            className="inline-flex min-w-[78px] items-center justify-center gap-2 rounded-xl bg-[#ba3f0a] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#9a3412] disabled:cursor-not-allowed disabled:opacity-60"
+            className="inline-flex h-[46px] min-w-[68px] shrink-0 items-center justify-center gap-2 rounded-xl bg-[#ba3f0a] px-4 text-sm font-semibold text-white transition hover:bg-[#9a3412] disabled:cursor-not-allowed disabled:opacity-60 sm:min-w-[78px] sm:px-5"
           >
             {sending ? <InlineSpinner className="h-4 w-4 text-white" /> : "Send"}
           </button>
@@ -664,7 +666,7 @@ export function GenieChat({
       </section>
 
       {/* Right: Sticky Live Cart Panel */}
-      <aside className="h-fit rounded-2xl border border-[#e6dfd8] bg-white p-6 shadow-[0_1px_3px_rgba(26,23,21,0.04)] lg:sticky lg:top-24">
+      <aside className="h-fit min-w-0 rounded-2xl border border-[#e6dfd8] bg-white p-5 shadow-[0_1px_3px_rgba(26,23,21,0.04)] sm:p-6 lg:sticky lg:top-24">
         <h2 className="text-xl font-bold text-[#1a1715]">Your cart</h2>
 
         {cart.empty || !cart.restaurant ? (
@@ -718,7 +720,7 @@ export function GenieChat({
                         onClick={() =>
                           void updateCartQty(item.dish_id, item.quantity - 1)
                         }
-                        className="h-5 w-5 rounded border border-[#dcd6cf] text-center leading-4 hover:border-[#ba3f0a]"
+                        className="h-7 w-7 rounded-md border border-[#dcd6cf] text-center text-sm leading-6 hover:border-[#ba3f0a] sm:h-6 sm:w-6 sm:text-xs sm:leading-5"
                         aria-label={`Decrease quantity of ${item.name}`}
                       >
                         −
@@ -730,7 +732,7 @@ export function GenieChat({
                         onClick={() =>
                           void updateCartQty(item.dish_id, item.quantity + 1)
                         }
-                        className="h-5 w-5 rounded border border-[#dcd6cf] text-center leading-4 hover:border-[#ba3f0a]"
+                        className="h-7 w-7 rounded-md border border-[#dcd6cf] text-center text-sm leading-6 hover:border-[#ba3f0a] sm:h-6 sm:w-6 sm:text-xs sm:leading-5"
                         aria-label={`Increase quantity of ${item.name}`}
                       >
                         +

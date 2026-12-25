@@ -38,7 +38,7 @@ export function OrdersView({ initialOrders, preferences }: OrdersViewProps) {
 
   if (!activeOrder) {
     return (
-      <main className="mx-auto w-full max-w-4xl px-5 py-12 sm:px-8">
+      <main className="mx-auto w-full max-w-4xl min-w-0 px-4 py-10 sm:px-8 sm:py-12">
         <div className="rounded-2xl border border-[#e6dfd8] bg-white p-10 text-center shadow-[0_1px_3px_rgba(26,23,21,0.04)]">
           <h1 className="text-2xl font-bold text-[#1a1715]">No orders yet</h1>
           <p className="mt-2 text-sm text-[#6b625b]">
@@ -56,8 +56,8 @@ export function OrdersView({ initialOrders, preferences }: OrdersViewProps) {
   }
 
   return (
-    <main className="mx-auto grid w-full max-w-6xl gap-6 px-5 py-8 sm:px-8 lg:grid-cols-2">
-      <section>
+    <main className="mx-auto grid w-full max-w-6xl min-w-0 gap-5 px-4 py-6 sm:gap-6 sm:px-8 sm:py-8 lg:grid-cols-2">
+      <section className="min-w-0">
         <OrderTrackerCard
           key={activeOrder.order_id}
           initialOrder={activeOrder}
@@ -65,7 +65,7 @@ export function OrdersView({ initialOrders, preferences }: OrdersViewProps) {
         />
       </section>
 
-      <section className="h-fit rounded-2xl border border-[#e6dfd8] bg-white p-6 shadow-[0_1px_3px_rgba(26,23,21,0.04)] sm:p-7">
+      <section className="h-fit min-w-0 rounded-2xl border border-[#e6dfd8] bg-white p-5 shadow-[0_1px_3px_rgba(26,23,21,0.04)] sm:p-7">
         <h2 className="text-xl font-bold text-[#1a1715]">Order summary</h2>
         <ul className="mt-4 space-y-2.5 text-sm">
           {activeOrder.items.map((item, idx) => (
@@ -73,7 +73,7 @@ export function OrdersView({ initialOrders, preferences }: OrdersViewProps) {
               key={`${item.dish_id}-${item.name}-${idx}`}
               className="flex items-center justify-between gap-3"
             >
-              <span className="text-[#1a1715]">
+              <span className="min-w-0 break-words text-[#1a1715]">
                 {item.name} × {item.quantity}
               </span>
               <span className="shrink-0 font-semibold text-[#1a1715] tabular-nums">
@@ -90,7 +90,7 @@ export function OrdersView({ initialOrders, preferences }: OrdersViewProps) {
 
         <div className="mt-2 flex items-start justify-between gap-3 text-sm">
           <span className="shrink-0 text-[#6b625b]">Deliver to</span>
-          <span className="text-right font-medium text-[#1a1715]">
+          <span className="min-w-0 break-words text-right font-medium text-[#1a1715]">
             {activeOrder.delivery_address}
           </span>
         </div>
@@ -107,10 +107,10 @@ export function OrdersView({ initialOrders, preferences }: OrdersViewProps) {
                 <button
                   type="button"
                   onClick={() => setSelectedOrderId(order.order_id)}
-                  className="flex w-full items-center justify-between gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-[#faf7f4]"
+                  className="flex w-full min-w-0 items-center justify-between gap-3 rounded-xl px-2 py-2.5 text-left transition hover:bg-[#faf7f4]"
                 >
-                  <div>
-                    <p className="font-medium text-[#1a1715]">
+                  <div className="min-w-0">
+                    <p className="truncate font-medium text-[#1a1715]">
                       {order.restaurant_name}
                     </p>
                     <p className="text-xs text-[#6b625b]">
@@ -122,7 +122,7 @@ export function OrdersView({ initialOrders, preferences }: OrdersViewProps) {
                       })}
                     </p>
                   </div>
-                  <span className="font-semibold text-[#1a1715] tabular-nums">
+                  <span className="shrink-0 font-semibold text-[#1a1715] tabular-nums">
                     ₹{order.total_rupees}
                   </span>
                 </button>
