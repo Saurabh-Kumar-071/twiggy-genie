@@ -1,15 +1,22 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import type { PublicUserProfile } from "@/src/domain/auth";
 import type { CartView, OrderPreviewView, OrderView } from "@/src/domain/commerce";
 import type { UserPreferencesView } from "@/src/domain/preferences";
+import type { SuggestionsResult } from "@/src/domain/suggestions";
 import {
   GenieThinkingBubble,
   InlineSpinner,
 } from "@/src/components/loading-skeletons";
+import { VegBadge } from "@/src/components/food-badges";
 import { OrderTrackerCard } from "@/src/components/order-tracker-card";
+import {
+  speakGenieReply,
+  VoiceMicButton,
+} from "@/src/components/voice-controls";
 
 interface ToolTraceItem {
   id: string;
@@ -35,6 +42,7 @@ interface GenieChatProps {
   user: PublicUserProfile;
   initialCart: CartView;
   initialPreferences: UserPreferencesView;
+  initialSuggestions?: SuggestionsResult | null;
   initialPrompt?: string;
 }
 
@@ -52,16 +60,22 @@ export function GenieChat({
   user,
   initialCart,
   initialPreferences,
+  initialSuggestions,
   initialPrompt,
 }: GenieChatProps) {
+  const router = useRouter();
   const [messages, setMessages] = useState<ChatTurn[]>([]);
   const [input, setInput] = useState(initialPrompt ?? "");
   const [sending, setSending] = useState(false);
   const [cart, setCart] = useState<CartView>(initialCart);
   const [cartBusy, setCartBusy] = useState(false);
+  const [groupBusy, setGroupBusy] = useState(false);
   const [preview, setPreview] = useState<OrderPreviewView | null>(null);
   const [highValueAck, setHighValueAck] = useState(false);
   const [cartError, setCartError] = useState<string | null>(null);
+  const [voiceLang, setVoiceLang] = useState<"en-IN" | "hi-IN">("en-IN");
+  const [speakReplies, setSpeakReplies] = useState(false);
+  const [voiceNotice, setVoiceNotice] = useState<string | null>(null);
   const [expandedTools, setExpandedTools] = useState<Record<string, boolean>>({});
   const scrollRef = useRef<HTMLDivElement | null>(null);
 
@@ -140,6 +154,7 @@ export function GenieChat({
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = "";
+      let accumulatedReply = "";
 
       while (true) {
         const { value, done } = await reader.read();
@@ -167,6 +182,7 @@ export function GenieChat({
           };
 
           if (event.type === "text_delta" && event.text) {
+            accumulatedReply += event.text;
             setMessages((prev) =>
               prev.map((m) =>
                 m.id === assistantId
@@ -237,6 +253,9 @@ export function GenieChat({
       setMessages((prev) =>
         prev.map((m) => (m.id === assistantId ? { ...m, streaming: false } : m)),
       );
+      if (speakReplies && accumulatedReply.trim().length > 0) {
+        speakGenieReply(accumulatedReply, voiceLang);
+      }
       void refreshCart();
     } catch {
       setMessages((prev) =>
@@ -345,9 +364,39 @@ export function GenieChat({
     }
   }
 
+  async function handleStartGroupOrder() {
+    if (!cart.restaurant) return;
+    setCartError(null);
+    setGroupBusy(true);
+    try {
+      const response = await fetch("/api/group-orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          restaurant_id: cart.restaurant.id,
+          title: `${cart.restaurant.name} group`,
+          seed_from_cart: true,
+        }),
+      });
+      const data = (await response.json()) as {
+        share_path?: string;
+        message?: string;
+      };
+      if (!response.ok || !data.share_path) {
+        setCartError(data.message ?? "Could not start group order.");
+        return;
+      }
+      router.push(data.share_path);
+    } catch {
+      setCartError("Network error while creating group order.");
+    } finally {
+      setGroupBusy(false);
+    }
+  }
+
   const starterChips = [
     `Something spicy under ₹${Math.min(user.default_budget, 300)} in 30 minutes`,
-    `Show top rated ${user.diet} options in ${user.city}`,
+    "Bhai kuch spicy veg 300 ke andar bhejo",
     "Something nice",
   ];
 
@@ -359,7 +408,7 @@ export function GenieChat({
   return (
     <div className="mx-auto grid w-full max-w-6xl flex-1 gap-6 px-5 py-6 sm:px-8 lg:grid-cols-[minmax(0,1fr)_360px]">
       {/* Left: Genie Streaming Chat + Tool Trace (G1) */}
-      <section className="flex min-h-[620px] flex-col rounded-2xl border border-[#e6dfd8] bg-white p-5 sm:p-6">
+      <section className="flex min-h-[620px] flex-col rounded-2xl border border-[#e6dfd8] bg-white p-5 shadow-[0_1px_3px_rgba(26,23,21,0.04)] sm:p-6">
         <div
           ref={scrollRef}
           className="flex-1 space-y-4 overflow-y-auto pr-1"
@@ -403,6 +452,31 @@ export function GenieChat({
                   </button>
                 ))}
               </div>
+
+              {initialSuggestions && initialSuggestions.suggestions.length > 0 ? (
+                <div className="mt-6 rounded-2xl border border-[#e6dfd8] bg-[#faf7f4] p-4">
+                  <p className="text-xs font-semibold text-[#ba3f0a]">
+                    {initialSuggestions.headline}
+                  </p>
+                  <div className="mt-2.5 grid gap-2 sm:grid-cols-2">
+                    {initialSuggestions.suggestions.map((s) => (
+                      <button
+                        key={s.dish_id}
+                        type="button"
+                        onClick={() => void sendPrompt(s.prompt_text)}
+                        className="rounded-xl border border-[#e6dfd8] bg-white px-3 py-2 text-left text-xs transition hover:border-[#ba3f0a]"
+                      >
+                        <p className="font-semibold text-[#1a1715]">
+                          {s.dish_name} · ₹{s.price_rupees}
+                        </p>
+                        <p className="mt-0.5 text-[#6b625b]">
+                          {s.restaurant_name} · ~{s.eta_minutes} min · {s.reason}
+                        </p>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+              ) : null}
             </div>
           ) : (
             messages.map((turn) => {
@@ -516,14 +590,47 @@ export function GenieChat({
           ) : null}
         </div>
 
-        <form onSubmit={handleFormSubmit} className="mt-5 flex items-center gap-2.5">
+        <div className="mt-4 flex flex-wrap items-center justify-between gap-2 text-xs text-[#6b625b]">
+          <div className="flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setVoiceLang((prev) => (prev === "en-IN" ? "hi-IN" : "en-IN"))}
+              className="rounded-full border border-[#dcd6cf] px-2.5 py-1 font-medium text-[#1a1715] hover:border-[#ba3f0a]"
+            >
+              Voice: {voiceLang === "en-IN" ? "EN-IN" : "Hinglish / HI"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setSpeakReplies((prev) => !prev)}
+              className={`rounded-full border px-2.5 py-1 font-medium transition ${
+                speakReplies
+                  ? "border-[#ba3f0a] bg-[#fff2eb] text-[#ba3f0a]"
+                  : "border-[#dcd6cf] text-[#6b625b]"
+              }`}
+            >
+              {speakReplies ? "Read replies: ON" : "Read replies: OFF"}
+            </button>
+          </div>
+          {voiceNotice ? <span className="text-[#ba3f0a]">{voiceNotice}</span> : null}
+        </div>
+
+        <form onSubmit={handleFormSubmit} className="mt-2.5 flex items-center gap-2.5">
           <input
             type="text"
             value={input}
             onChange={(e) => setInput(e.target.value)}
             disabled={sending}
-            placeholder="Type your order (e.g. spicy veg under ₹300)"
+            placeholder="Type or speak your order"
             className="flex-1 rounded-xl border border-[#dcd6cf] bg-white px-4 py-3 text-sm text-[#1a1715] outline-none placeholder:text-[#8c8178] focus:border-[#ba3f0a] focus:ring-2 focus:ring-[#ba3f0a]/15 disabled:opacity-60"
+          />
+          <VoiceMicButton
+            lang={voiceLang}
+            disabled={sending}
+            onTranscript={(spoken) => {
+              setVoiceNotice(null);
+              void sendPrompt(spoken);
+            }}
+            onUnsupported={(msg) => setVoiceNotice(msg)}
           />
           <button
             type="submit"
@@ -536,7 +643,7 @@ export function GenieChat({
       </section>
 
       {/* Right: Sticky Live Cart Panel */}
-      <aside className="h-fit rounded-2xl border border-[#e6dfd8] bg-white p-6 lg:sticky lg:top-24">
+      <aside className="h-fit rounded-2xl border border-[#e6dfd8] bg-white p-6 shadow-[0_1px_3px_rgba(26,23,21,0.04)] lg:sticky lg:top-24">
         <h2 className="text-xl font-bold text-[#1a1715]">Your cart</h2>
 
         {cart.empty || !cart.restaurant ? (
@@ -579,7 +686,10 @@ export function GenieChat({
                   className="flex items-center justify-between gap-3 py-3 text-sm"
                 >
                   <div className="min-w-0">
-                    <p className="truncate font-medium text-[#1a1715]">{item.name}</p>
+                    <p className="flex items-center gap-1.5 font-medium text-[#1a1715]">
+                      <VegBadge vegType={item.veg_type} />
+                      <span className="truncate">{item.name}</span>
+                    </p>
                     <div className="mt-1 flex items-center gap-2 text-xs text-[#6b625b]">
                       <button
                         type="button"
@@ -606,7 +716,7 @@ export function GenieChat({
                       </button>
                     </div>
                   </div>
-                  <span className="font-semibold text-[#1a1715]">
+                  <span className="font-semibold text-[#1a1715] tabular-nums">
                     ₹{item.line_total_rupees}
                   </span>
                 </li>
@@ -615,7 +725,7 @@ export function GenieChat({
 
             <div className="mt-4 flex items-center justify-between text-base font-bold text-[#1a1715]">
               <span>Total</span>
-              <span>₹{cart.total_rupees}</span>
+              <span className="tabular-nums">₹{cart.total_rupees}</span>
             </div>
 
             <p className="mt-2 text-xs text-[#6b625b]">
@@ -680,21 +790,31 @@ export function GenieChat({
                 </div>
               </div>
             ) : (
-              <button
-                type="button"
-                disabled={cartBusy}
-                onClick={handlePreviewOrder}
-                className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#ba3f0a] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#9a3412] disabled:opacity-60"
-              >
-                {cartBusy ? (
-                  <>
-                    <InlineSpinner className="h-4 w-4 text-white" />
-                    <span>Updating…</span>
-                  </>
-                ) : (
-                  "Preview order"
-                )}
-              </button>
+              <div className="mt-5 space-y-2.5">
+                <button
+                  type="button"
+                  disabled={cartBusy}
+                  onClick={handlePreviewOrder}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#ba3f0a] px-4 py-3 text-sm font-semibold text-white transition hover:bg-[#9a3412] disabled:opacity-60"
+                >
+                  {cartBusy ? (
+                    <>
+                      <InlineSpinner className="h-4 w-4 text-white" />
+                      <span>Updating…</span>
+                    </>
+                  ) : (
+                    "Preview order"
+                  )}
+                </button>
+                <button
+                  type="button"
+                  disabled={groupBusy || !cart.restaurant.open_now}
+                  onClick={handleStartGroupOrder}
+                  className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-[#ba3f0a] px-4 py-2.5 text-sm font-semibold text-[#ba3f0a] transition hover:bg-[#fff2eb] disabled:opacity-60"
+                >
+                  {groupBusy ? "Creating link…" : "Start group order"}
+                </button>
+              </div>
             )}
           </div>
         )}

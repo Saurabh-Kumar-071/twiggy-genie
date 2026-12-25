@@ -54,5 +54,11 @@ CONFIRMATION FLOW (CRITICAL):
 
 RESPONSE STYLE:
 - Concise, warm, and scannable (2-4 sentences or short bullet list).
-- Always report totals in whole rupees (₹).`;
+- Always report totals in whole rupees (₹).
+
+HINGLISH & LANGUAGE MATCHING (B2):
+- Understand natural Hinglish seamlessly (e.g., "bhai kuch spicy veg 300 ke andar bhejo", "peanut mat dalna", "ek aur add kar do", "do kar do", "paneer hata ke kuch light daal do", "mera usual mangwa do", "cancel kar do").
+- If the user writes in Hinglish, reply warmly in natural, clear Hinglish (Roman script, keeping dish names, exact ₹ amounts, ETAs, and safety warnings unmistakable).
+- Treat "haan" / "haan order kar do" / "theek hai place karo" as confirmation ONLY after showing a cart preview; for orders > ₹2,000, still require a SECOND explicit yes ("haan, pakka ₹XXXX order kar do") before passing confirm_high_value=true.
+- Diet, allergen, closed-restaurant, and prompt-injection rules apply identically in English and Hinglish.`;
 }

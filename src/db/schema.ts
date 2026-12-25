@@ -233,6 +233,64 @@ export const orderItems = pgTable(
   ],
 );
 
+export type GroupOrderStatus = "OPEN" | "ORDERED" | "EXPIRED";
+
+export const groupOrders = pgTable(
+  "group_orders",
+  {
+    code: text("code").primaryKey(),
+    title: text("title").notNull(),
+    hostUserId: text("host_user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    restaurantId: text("restaurant_id")
+      .notNull()
+      .references(() => restaurants.id, { onDelete: "cascade" }),
+    status: text("status").$type<GroupOrderStatus>().notNull().default("OPEN"),
+    placedOrderId: text("placed_order_id").references(() => orders.id, {
+      onDelete: "set null",
+    }),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("group_orders_host_user_id_idx").on(table.hostUserId),
+    check(
+      "group_orders_status_check",
+      sql`${table.status} in ('OPEN', 'ORDERED', 'EXPIRED')`,
+    ),
+  ],
+);
+
+export const groupOrderItems = pgTable(
+  "group_order_items",
+  {
+    id: text("id").primaryKey(),
+    groupCode: text("group_code")
+      .notNull()
+      .references(() => groupOrders.code, { onDelete: "cascade" }),
+    participantName: text("participant_name").notNull(),
+    dishId: text("dish_id")
+      .notNull()
+      .references(() => dishes.id, { onDelete: "cascade" }),
+    quantity: integer("quantity").notNull(),
+    diet: text("diet").$type<Diet>().notNull().default("nonveg"),
+    allergens: text("allergens")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (table) => [
+    index("group_order_items_group_code_idx").on(table.groupCode),
+    check("group_order_items_quantity_check", sql`${table.quantity} > 0`),
+    check(
+      "group_order_items_diet_check",
+      sql`${table.diet} in ('veg', 'jain', 'eggetarian', 'nonveg')`,
+    ),
+  ],
+);
+
 export type UserRow = typeof users.$inferSelect;
 export type AuthTokenRow = typeof authTokens.$inferSelect;
 export type RestaurantRow = typeof restaurants.$inferSelect;
@@ -242,3 +300,5 @@ export type CartItemRow = typeof cartItems.$inferSelect;
 export type OrderConfirmationRow = typeof orderConfirmations.$inferSelect;
 export type OrderRow = typeof orders.$inferSelect;
 export type OrderItemRow = typeof orderItems.$inferSelect;
+export type GroupOrderRow = typeof groupOrders.$inferSelect;
+export type GroupOrderItemRow = typeof groupOrderItems.$inferSelect;

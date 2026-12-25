@@ -7,6 +7,7 @@ import { getDb } from "@/src/db";
 import { toPublicProfile } from "@/src/domain/auth";
 import { viewCart } from "@/src/domain/commerce";
 import { getUserPreferences } from "@/src/domain/preferences";
+import { getContextualSuggestions } from "@/src/domain/suggestions";
 import { getCurrentSessionUser } from "@/src/lib/auth";
 
 function AuthLanding() {
@@ -44,9 +45,10 @@ async function HomeContent({
 
   const params = await searchParams;
   const db = getDb();
-  const [cart, preferences] = await Promise.all([
+  const [cart, preferences, suggestions] = await Promise.all([
     viewCart(db, user),
     getUserPreferences(db, user),
+    getContextualSuggestions(db, user),
   ]);
 
   return (
@@ -56,6 +58,7 @@ async function HomeContent({
         user={toPublicProfile(user)}
         initialCart={cart}
         initialPreferences={preferences}
+        initialSuggestions={suggestions}
         initialPrompt={typeof params.prompt === "string" ? params.prompt : undefined}
       />
     </>

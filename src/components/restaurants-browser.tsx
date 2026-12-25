@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { useMemo, useState } from "react";
 import type { RestaurantSearchItem } from "@/src/domain/catalog";
+import { RatingBadge } from "@/src/components/food-badges";
 
 interface RestaurantsBrowserProps {
   city: string;
@@ -99,32 +100,37 @@ export function RestaurantsBrowser({
           {visible.map((restaurant) => (
             <article
               key={restaurant.id}
-              className="flex flex-col justify-between rounded-2xl border border-[#e6dfd8] bg-white p-5 transition hover:border-[#d4c8be]"
+              className="flex flex-col justify-between rounded-2xl border border-[#e6dfd8] bg-white p-5 shadow-[0_1px_3px_rgba(26,23,21,0.04)] transition hover:-translate-y-0.5 hover:border-[#d4c8be] hover:shadow-[0_6px_18px_rgba(26,23,21,0.06)]"
             >
               <div>
-                <h2 className="text-lg font-bold text-[#1a1715]">
-                  {restaurant.name}
-                </h2>
-                <p className="mt-0.5 text-sm text-[#6b625b]">{restaurant.cuisine}</p>
-                <div className="mt-4 flex items-center justify-between text-sm">
-                  <span className="text-[#1a1715]">Rating {restaurant.rating}</span>
+                <div className="flex items-start justify-between gap-2">
+                  <h2 className="text-lg font-bold leading-snug text-[#1a1715]">
+                    {restaurant.name}
+                  </h2>
+                  <RatingBadge rating={restaurant.rating} />
+                </div>
+                <p className="mt-1 text-sm text-[#6b625b]">{restaurant.cuisine}</p>
+                <div className="mt-4 flex items-center justify-between text-xs">
+                  <span className="text-[#6b625b] tabular-nums">
+                    {restaurant.estimated_eta_range_minutes
+                      ? `${restaurant.estimated_eta_range_minutes.min}–${restaurant.estimated_eta_range_minutes.max} min · ${restaurant.distance_km} km`
+                      : `${restaurant.distance_km} km away`}
+                  </span>
                   <span
-                    className={
+                    className={`inline-flex items-center gap-1.5 rounded-full px-2.5 py-0.5 font-semibold ${
                       restaurant.open_now
-                        ? "font-semibold text-[#1a1715]"
-                        : "font-semibold text-[#6b625b]"
-                    }
+                        ? "bg-emerald-50 text-[#15803d]"
+                        : "bg-[#f0ece7] text-[#6b625b]"
+                    }`}
                   >
+                    <span
+                      className={`h-1.5 w-1.5 rounded-full ${
+                        restaurant.open_now ? "bg-[#15803d]" : "bg-[#8c8178]"
+                      }`}
+                    />
                     {restaurant.open_now ? "Open" : "Closed"}
                   </span>
                 </div>
-                {restaurant.estimated_eta_range_minutes ? (
-                  <p className="mt-1 text-xs text-[#6b625b]">
-                    {restaurant.estimated_eta_range_minutes.min}–
-                    {restaurant.estimated_eta_range_minutes.max} min ·{" "}
-                    {restaurant.distance_km} km
-                  </p>
-                ) : null}
               </div>
 
               <Link

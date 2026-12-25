@@ -16,17 +16,21 @@ const NAV_ITEMS: { key: NavSection; label: string; href: string }[] = [
 
 export function AppHeader({ active, authenticated = true }: AppHeaderProps) {
   return (
-    <header className="sticky top-0 z-20 border-b border-[#e6dfd8] bg-white/95 backdrop-blur">
+    <header className="sticky top-0 z-20 border-b border-[#e6dfd8]/90 bg-white/95 backdrop-blur-sm">
       <div className="mx-auto flex h-16 w-full max-w-6xl items-center justify-between gap-4 px-5 sm:px-8">
         <Link
           href="/"
-          className="text-lg font-extrabold tracking-tight text-[#ba3f0a] sm:text-xl"
+          className="inline-flex items-center gap-2 text-lg font-extrabold tracking-tight text-[#ba3f0a] transition hover:opacity-90 sm:text-xl"
         >
-          twiggy genie
+          <span
+            aria-hidden="true"
+            className="h-2.5 w-2.5 rounded-full bg-[#ba3f0a]"
+          />
+          <span>twiggy genie</span>
         </Link>
 
         {authenticated ? (
-          <nav className="flex items-center gap-4 text-sm font-medium sm:gap-7">
+          <nav className="flex items-center gap-1 text-sm font-medium sm:gap-2">
             {NAV_ITEMS.map((item) => {
               const isActive = active === item.key;
               return (
@@ -35,8 +39,8 @@ export function AppHeader({ active, authenticated = true }: AppHeaderProps) {
                   href={item.href}
                   className={
                     isActive
-                      ? "font-semibold text-[#ba3f0a]"
-                      : "text-[#1a1715] transition hover:text-[#ba3f0a]"
+                      ? "rounded-full bg-[#fff2eb] px-3.5 py-1.5 font-semibold text-[#ba3f0a] transition"
+                      : "rounded-full px-3.5 py-1.5 text-[#3d3631] transition hover:bg-[#faf7f4] hover:text-[#ba3f0a]"
                   }
                 >
                   {item.label}
@@ -45,16 +49,16 @@ export function AppHeader({ active, authenticated = true }: AppHeaderProps) {
             })}
           </nav>
         ) : (
-          <div className="flex items-center gap-3 text-sm font-medium">
+          <div className="flex items-center gap-2.5 text-sm font-medium">
             <Link
               href="/login"
-              className="rounded-lg px-3 py-1.5 text-[#1a1715] transition hover:text-[#ba3f0a]"
+              className="rounded-full px-4 py-1.5 text-[#1a1715] transition hover:bg-[#faf7f4] hover:text-[#ba3f0a]"
             >
               Log in
             </Link>
             <Link
               href="/signup"
-              className="rounded-lg bg-[#ba3f0a] px-4 py-2 text-white transition hover:bg-[#9a3412]"
+              className="rounded-full bg-[#ba3f0a] px-4 py-2 font-semibold text-white shadow-xs transition hover:bg-[#9a3412]"
             >
               Sign up
             </Link>

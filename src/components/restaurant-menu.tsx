@@ -1,9 +1,11 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { GetMenuResult, MenuDishItem } from "@/src/domain/catalog";
 import type { CartView } from "@/src/domain/commerce";
+import { SpiceLabel, VegBadge } from "@/src/components/food-badges";
 
 interface RestaurantMenuViewProps {
   menu: GetMenuResult;
@@ -14,8 +16,10 @@ export function RestaurantMenuView({
   menu,
   initialCart,
 }: RestaurantMenuViewProps) {
+  const router = useRouter();
   const [cart, setCart] = useState<CartView>(initialCart);
   const [busyDishId, setBusyDishId] = useState<string | null>(null);
+  const [groupBusy, setGroupBusy] = useState(false);
   const [feedback, setFeedback] = useState<{
     type: "ok" | "error";
     text: string;
@@ -60,6 +64,37 @@ export function RestaurantMenuView({
     }
   }
 
+  async function startGroupOrder() {
+    setFeedback(null);
+    setGroupBusy(true);
+    try {
+      const response = await fetch("/api/group-orders", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          restaurant_id: menu.restaurant.id,
+          title: `${menu.restaurant.name} group`,
+        }),
+      });
+      const data = (await response.json()) as {
+        share_path?: string;
+        message?: string;
+      };
+      if (!response.ok || !data.share_path) {
+        setFeedback({
+          type: "error",
+          text: data.message ?? "Could not start group order.",
+        });
+        return;
+      }
+      router.push(data.share_path);
+    } catch {
+      setFeedback({ type: "error", text: "Network error creating group order." });
+    } finally {
+      setGroupBusy(false);
+    }
+  }
+
   return (
     <main className="mx-auto w-full max-w-6xl px-5 py-8 sm:px-8">
       <div className="flex flex-wrap items-start justify-between gap-4">
@@ -86,12 +121,24 @@ export function RestaurantMenuView({
           </p>
         </div>
 
-        <Link
-          href="/"
-          className="rounded-xl bg-[#ba3f0a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#9a3412]"
-        >
-          {cart.empty ? "Open Genie chat" : `Cart · ₹${cart.total_rupees} →`}
-        </Link>
+        <div className="flex flex-wrap items-center gap-2.5">
+          {menu.restaurant.open_now ? (
+            <button
+              type="button"
+              disabled={groupBusy}
+              onClick={startGroupOrder}
+              className="rounded-xl border border-[#ba3f0a] px-4 py-2.5 text-sm font-semibold text-[#ba3f0a] transition hover:bg-[#fff2eb] disabled:opacity-60"
+            >
+              {groupBusy ? "Creating…" : "Start group order"}
+            </button>
+          ) : null}
+          <Link
+            href="/"
+            className="rounded-xl bg-[#ba3f0a] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#9a3412]"
+          >
+            {cart.empty ? "Open Genie chat" : `Cart · ₹${cart.total_rupees} →`}
+          </Link>
+        </div>
       </div>
 
       {!menu.restaurant.open_now && menu.restaurant.closed_reason ? (
@@ -140,19 +187,39 @@ export function RestaurantMenuView({
           return (
             <article
               key={dish.id}
-              className={`flex flex-col justify-between rounded-2xl border bg-white p-5 ${
-                dish.allowed_for_user ? "border-[#e6dfd8]" : "border-[#efe9e2] opacity-80"
+              className={`flex flex-col justify-between rounded-2xl border bg-white p-5 shadow-[0_1px_3px_rgba(26,23,21,0.04)] transition ${
+                dish.allowed_for_user
+                  ? "border-[#e6dfd8] hover:border-[#d4c8be] hover:shadow-[0_6px_18px_rgba(26,23,21,0.05)]"
+                  : "border-[#efe9e2] opacity-75"
               }`}
             >
               <div>
-                <h2 className="text-base font-bold text-[#1a1715]">{dish.name}</h2>
-                <p className="mt-1 text-xs text-[#6b625b]">
-                  {dish.veg_type}
-                  {dish.jain_friendly ? ", jain" : ""}, spice {dish.spice_level},
-                  allergens:{" "}
-                  {dish.allergens.length > 0 ? dish.allergens.join(", ") : "none"}
+                <div className="flex items-start gap-2">
+                  <div className="mt-1">
+                    <VegBadge vegType={dish.veg_type} />
+                  </div>
+                  <h2 className="text-base font-bold leading-snug text-[#1a1715]">
+                    {dish.name}
+                  </h2>
+                </div>
+                <p className="mt-2 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-[#6b625b]">
+                  <SpiceLabel level={dish.spice_level} />
+                  <span>·</span>
+                  <span className="tabular-nums">~{dish.eta_minutes} min</span>
+                  {dish.jain_friendly ? (
+                    <>
+                      <span>·</span>
+                      <span className="rounded-full bg-emerald-50 px-2 py-0.5 text-[11px] font-medium text-[#15803d]">
+                        Jain
+                      </span>
+                    </>
+                  ) : null}
                 </p>
-                <p className="mt-1 text-xs text-[#6b625b]">~{dish.eta_minutes} min</p>
+                {dish.allergens.length > 0 ? (
+                  <p className="mt-2 text-[11px] text-[#7a7068]">
+                    Contains: {dish.allergens.map((a) => a.replace("_", " ")).join(", ")}
+                  </p>
+                ) : null}
                 {!dish.allowed_for_user && dish.blocked_code ? (
                   <p className="mt-2 inline-block rounded-full bg-red-50 px-2.5 py-0.5 text-[11px] font-medium text-red-700">
                     Blocked: {dish.blocked_code === "ALLERGEN_CONFLICT" ? "Allergen" : "Diet rule"}
@@ -161,7 +228,7 @@ export function RestaurantMenuView({
               </div>
 
               <div className="mt-4 flex items-center justify-between gap-3">
-                <span className="text-base font-semibold text-[#1a1715]">
+                <span className="text-base font-semibold text-[#1a1715] tabular-nums">
                   ₹{dish.price_rupees}
                 </span>
                 <button
