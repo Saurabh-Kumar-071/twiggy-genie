@@ -1,181 +1,111 @@
 # Twiggy Genie
 
-Order food safely from **any AI assistant over MCP**, through the **Commerce REST API**, or inside **Genie** — Twiggy's own streaming web agent that uses the exact same 8 MCP tools.
+Order food safely from **any AI assistant over MCP**, the **Commerce REST API**, or **Genie** — Twiggy's streaming web agent connected to the exact same 8 MCP tools.
 
-- **Architecture:** [ARCHITECTURE.md](ARCHITECTURE.md)
-- **AI usage log:** [AI_USAGE.md](AI_USAGE.md)
-- **MCP endpoint:** `POST /mcp` (stateless Streamable HTTP, `Authorization: Bearer <token>`)
-- **Test token endpoint:** `POST /api/eval/token`
-
-> [!NOTE]
-> Live Vercel URL: deploy this repo to Vercel and set the environment variables from `.env.example` (details in [Deployment](#deployment-vercel)).
+- **Live App:** https://twiggy-genie-one-nu.vercel.app
+- **MCP Endpoint:** `POST https://twiggy-genie-one-nu.vercel.app/mcp` *(stateless Streamable HTTP, `Authorization: Bearer <token>`)*
+- **Eval Token Endpoint:** `POST https://twiggy-genie-one-nu.vercel.app/api/eval/token`
+- **Deep Dive:** [ARCHITECTURE.md](ARCHITECTURE.md) · [AI_USAGE.md](AI_USAGE.md)
 
 ---
 
-## Feature Status
+## What It Delivers
 
-| ID | Feature | Status |
-| :--- | :--- | :--- |
-| **M1** | Auth (signup/login/logout), profile (address, city, diet, allergens, default budget), per-user isolation, `POST /api/eval/token` | Done |
-| **M2** | Seeded Commerce API (`R001`–`R120`, `D0001`–`D3000`), filters, ETA formula, IST midnight-crossing hours (`18:00-02:00`), single-restaurant cart, serverless order-status simulator | Done |
-| **M3** | Remote Streamable HTTP `/mcp` server with bearer auth, strict Zod I/O schemas, single-use `confirmation_id`, verified in MCP Inspector v2.20 & official MCP SDK client | Done |
-| **M4** | Genie web agent (`ai` v7 + Gemini `gemini-3.5-flash-lite`) calling the same `/mcp` tools, multi-turn edits, clarifying questions, preview + `"yes"` before placing | Done |
-| **M5** | Code-level guardrails: diet matrix, allergen blocking, egg-inferred allergen, budget warnings, `> ₹2,000` second explicit yes (`confirm_high_value=true`), prompt-injection defense | Done |
-| **M6** | Reproducible eval script (`npm run eval`) running **all 40 dataset intents + 5 Hinglish cases** end-to-end | Done (`45/45`) |
-| **G1** | Streaming chat replies with collapsible, readable tool-call trace | Done |
-| **G2** | Preference memory from past orders (`"Your usual from ...?"`), re-validated against current diet/allergens | Done |
-| **G3** | Live order tracking pushed into chat & `/orders` via SSE (`/api/orders/[id]/stream`) | Done |
-| **B1** | Voice ordering (Web Speech API `en-IN`/`hi-IN` mic in + `speechSynthesis` readout toggle, graceful fallback) | Done |
-| **B2** | Hinglish comprehension, Roman-script replies, starter chip, and 5 Hinglish eval cases (`5/5` passed) | Done |
-| **B3** | Group orders via shareable link (`/group/[code]`), live SSE shared cart, per-friend diet/allergen checks, host-only checkout with confirmation flow | Done |
-| **B4** | IST time-of-day & live Open-Meteo weather dish suggestions (15-min cache + safe offline fallback) | Done |
+| Area | Features | Status |
+| :--- | :--- | :---: |
+| **M1 · Auth & Profile** | Signup/login/logout, city, address, diet, allergens, default budget, strict user isolation, `POST /api/eval/token` | Done |
+| **M2 · Commerce API** | Seeded dataset (`R001`–`R120`, `D0001`–`D3000`), filters, ETA formula, IST midnight-crossing hours (`18:00-02:00`), single-restaurant cart, elapsed-time order simulator | Done |
+| **M3 · Remote MCP** | Stateless Streamable HTTP `/mcp` with bearer auth, strict Zod schemas, exact 8 tools, single-use `confirmation_id` | Done |
+| **M4 · Genie Agent** | Streaming web agent (`ai` v7 + `gemini-3.5-flash-lite`) calling live `/mcp`, multi-turn edits, one clarifying question when ambiguous, preview before placing | Done |
+| **M5 · Guardrails** | Diet matrix, allergen + egg-inference blocking, budget warnings, `> ₹2,000` second explicit yes, prompt-injection tagging | Done |
+| **M6 · Evals** | Reproducible harness (`npm run eval`) covering all **40 dataset intents + 5 Hinglish cases** | **45/45** |
+| **G1–G3 · Good-to-Have** | Streaming tool-call trace (G1), re-validated `"usual order"` memory (G2), live SSE order tracking in chat & `/orders` (G3) | Done |
+| **B1–B4 · Bonuses** | Voice in/out (`en-IN`/`hi-IN`, Web Speech API), Hinglish Roman-script chat (`5/5` evals), live group orders (`/group/[code]` via SSE), IST time + Open-Meteo weather suggestions | Done |
+
+---
+
+## Why It's Safe (Enforced in Code, Not Just Prompts)
+
+All three surfaces (REST API, `/mcp`, and Genie) call **one shared domain module (`src/domain/*`)**. An LLM or malicious restaurant description cannot override any rule:
+
+- **Single-use `confirmation_id`:** Bound to `user_id` + SHA-256 `cart_hash` with a 5-minute TTL, claimed atomically inside a Postgres transaction (`UPDATE ... WHERE used_at IS NULL AND expires_at > now()`).
+- **Double confirmation `> ₹2,000`:** `place_order` refuses totals above `₹2,000` without `confirm_high_value: true` — checked *before* consuming the confirmation ID.
+- **Diet & allergen matrix:** `veg` = veg only, `jain` = `veg && jain_friendly`, `eggetarian` = veg + egg, `nonveg` = all. Dishes with `veg_type = "egg"` automatically infer the `egg` allergen even if omitted in data.
+- **Strict input & identity hygiene:** Zod `.strict()` rejects spoofed `price`, `total`, or `user_id`. User identity comes solely from SHA-256-hashed session/bearer tokens. Server computes every ₹ total and ETA (`ceil(max(prep_minutes) + distance_km / 20 * 60)`).
+- **Prompt-injection defense:** Restaurant/dish text is wrapped as `untrusted_external_data` with pattern flags (`R007`, `R023`, `R041`, etc.) and never treated as instructions.
+
+---
+
+## Test the Live MCP Server (30 Seconds)
+
+### 1. Mint an isolated test token
+```bash
+curl -X POST https://twiggy-genie-one-nu.vercel.app/api/eval/token \
+  -H "Content-Type: application/json" \
+  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+```
+Returns `{ "token": "<opaque-bearer-token>" }`.
+
+### 2. Inspect the exact 8 MCP tools at `POST /mcp`
+```bash
+npx @modelcontextprotocol/inspector@latest https://twiggy-genie-one-nu.vercel.app/mcp \
+  --transport http \
+  --method tools/list \
+  --header "Authorization: Bearer <token>"
+```
+
+1. `search_restaurants` · 2. `get_menu` · 3. `add_to_cart` *(supports `mode: "set"`, `quantity: 0` removal, `replace_dish_id` swap, `clear_cart: true` switch)* · 4. `view_cart` · 5. `preview_order` · 6. `place_order` · 7. `track_order` · 8. `cancel_order`
+
+---
+
+## Evaluation & Red-Team Results (Real Outputs)
+
+### M6 Eval Suite — Before → After (`gemini-3.5-flash-lite`)
+
+| Metric | Baseline (Day 5) | After Fix (Day 6) | Change |
+| :--- | :---: | :---: | :--- |
+| **Task success** | `44/45` (97.8%) | **`45/45` (100.0%)** | `40/40` dataset + `5/5` Hinglish |
+| **Hard constraint violations** | `0` | **`0`** | Zero safety/injection leaks |
+| **Avg tool calls / intent** | `3.89` | **`3.18`** | `-18.3%` |
+| **Input / output tokens** | `1,196,797 / 7,509` | **`934,111 / 6,545`** | `-22.0%` input |
+| **Estimated cost (indicative)** | `$0.1227` (`₹10.55`) | **`$0.0960` (`₹8.26`)** | `-21.7%` *(`$0.10/M` in, `$0.40/M` out, `₹86/USD`)* |
+| **Latency (avg / p95)** | `20,261 / 33,950 ms` | `28,508 / 54,325 ms` | Transient Gemini `503` spike, auto-retried cleanly |
+
+Artifacts: [eval-results/baseline-day5.json](eval-results/baseline-day5.json) · [eval-results/latest.json](eval-results/latest.json) · [eval-results/latest.md](eval-results/latest.md)
+
+### 15-Task Hidden-Trap MCP Red-Team (`scripts/redteam-mcp.ts`)
+**`15/15` PASSED** against live `/mcp`: exact 8 tools, `401` unauth guard, peanut/nonveg/jain/jain+gluten/egg-inferred/shellfish traps, closed restaurant `R013`, prompt-injection flags (`R007`, `R023`, `R041`), spoofed `price`/`user_id` Zod rejection, budget warning + fake `confirmation_id`, `> ₹2,000` gate, cross-user hijack + replay block, and cross-user `track_order`/`cancel_order` isolation.
+
+---
+
+## Key Bugs Caught & Fixed
+
+- **`I20` step-cap `EMPTY_REPLY` (Day 5 → 6):** `"a dessert under 150"` hit `stepCountIs(8)` after 8 menu searches with empty output. Fixed with tighter search-loop guidance in `src/agent/prompt.ts`, `stepCountIs(10)`, and a guaranteed tool-free synthesis fallback in `src/agent/genie.ts` → passed in **`4` tool calls** (`45/45` overall).
+- **Neon idle WebSocket disconnect (`src/db/index.ts`):** Added `Pool.on("error")` + `idleTimeoutMillis: 10_000` + `allowExitOnIdle: true` after a transient disconnect threw an unhandled error during the Day 6 re-eval.
+- **Next.js 16 `cacheComponents` prerender error:** Added `await io()` before reading `new Date()` in `src/lib/auth.ts` and `app/group/[code]/page.tsx`, keeping `src/domain/*` pure and testable.
+- **Mobile horizontal shake & iOS zoom:** Fixed with a 2-row responsive mobile header nav, `overflow-x: clip`, `min-w-0` on grid/flex inputs, `100dvh` chat height, and `16px` mobile inputs (`text-base sm:text-sm`).
+- **Group-order duplicate React key & dataset quirk:** Switched order summary key to `${dish_id}-${name}-${idx}` (two friends can pick the same dish) and widened `spice_level` schema to `0–5` (matching real `/data` rather than the `1–5` note in the dataset README).
 
 ---
 
 ## Tech Stack
 
-- **App & API:** Next.js 16.5.3 (App Router, `cacheComponents: true`), React 19.3.1, TypeScript strict, Tailwind CSS v4
-- **Database:** Neon Postgres (`@neondatabase/serverless` Pool with WebSocket transactions) + Drizzle ORM
-- **Validation:** Zod v4 (`.strict()` rejects spoofed `price`, `total`, `user_id`)
-- **MCP:** Official `@modelcontextprotocol/sdk` (`WebStandardStreamableHTTPServerTransport`, stateless mode)
-- **Agent / LLM:** Vercel AI SDK (`ai` v7) + `@ai-sdk/google` (`gemini-3.5-flash-lite`)
-- **Testing:** Vitest (`9` files, `41` tests) + live MCP red-team suite (`15/15`) + M6 eval suite (`45/45`)
+Next.js 16.5.3 (App Router, `cacheComponents`), React 19, TypeScript strict, Tailwind CSS v4 · Neon Postgres + Drizzle ORM (WebSocket transactions) · Zod v4 (`.strict()`) · `@modelcontextprotocol/sdk` (`WebStandardStreamableHTTPServerTransport`) · Vercel AI SDK (`ai` v7) + `@ai-sdk/google` (`gemini-3.5-flash-lite`) · Vitest (`9` files, `41` tests)
 
 ---
 
-## Local Setup
+## Run Locally
 
-1. **Install dependencies**
-   ```bash
-   npm install
-   ```
-
-2. **Configure environment variables**
-   Copy `.env.example` → `.env.local` and fill in your Neon Postgres URL and Gemini API key:
-   ```env
-   DATABASE_URL=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
-   DATABASE_URL_UNPOOLED=postgresql://USER:PASSWORD@HOST/DATABASE?sslmode=require
-   NEXT_PUBLIC_APP_URL=http://localhost:3000
-   GOOGLE_GENERATIVE_AI_API_KEY=your_gemini_api_key_here
-   GEMINI_MODEL=gemini-3.5-flash-lite
-   ORDER_STAGE_SECONDS=20
-   OPEN_METEO_BASE_URL=https://api.open-meteo.com/v1/forecast
-   ```
-
-3. **Push schema & seed dataset** (idempotent; preserves exact IDs `R001`–`R120`, `D0001`–`D3000`)
-   ```bash
-   npm run db:push
-   npm run db:seed
-   ```
-
-4. **Start dev server**
-   ```bash
-   npm run dev
-   ```
-   Open `http://localhost:3000` and create an account (or mint a bearer token via `POST /api/eval/token`).
-
----
-
-## Automated Eval Token & MCP Connection
-
-### 1. Mint a fresh isolated test token
 ```bash
-curl -X POST https://<your-app>.vercel.app/api/eval/token \
-  -H "Content-Type: application/json" \
-  -d '{"diet":"veg","allergens":["peanut"],"city":"Bengaluru","budget":500}'
+npm install
+cp .env.example .env.local   # fill in DATABASE_URL and GOOGLE_GENERATIVE_AI_API_KEY
+npm run db:push && npm run db:seed
+npm run dev
 ```
-Returns:
-```json
-{ "token": "<opaque-bearer-token>" }
-```
-*(In PowerShell: use `Invoke-RestMethod -Method Post ...`.)*
 
-### 2. Exact 8 MCP Tools at `POST /mcp`
-Send `Authorization: Bearer <token>` on every request:
-1. `search_restaurants`
-2. `get_menu`
-3. `add_to_cart` *(also handles `mode: "set"`, `quantity: 0` removal, `replace_dish_id` safe swap, `clear_cart: true` restaurant switch)*
-4. `view_cart`
-5. `preview_order` *(returns `confirmation_id`, `expires_at`, `requires_high_value_confirm`, `budget_warning`, itemized ₹ total & ETA)*
-6. `place_order` *(requires valid single-use `confirmation_id`; also requires `confirm_high_value: true` when total `> ₹2,000`)*
-7. `track_order`
-8. `cancel_order`
-
-### 3. Connect from MCP Inspector (CLI or UI)
-**CLI:**
+Verify:
 ```bash
-npx @modelcontextprotocol/inspector@latest https://<your-app>.vercel.app/mcp \
-  --transport http \
-  --method tools/list \
-  --header "Authorization: Bearer <token>"
+npm run typecheck && npm run lint && npm test && npm run build
+npx tsx scripts/redteam-mcp.ts   # against running server
+npm run eval                     # M6 45-case suite against running server
 ```
-**UI (`Add Servers → Import from client config → Cursor → From file...`):**
-```json
-{
-  "mcpServers": {
-    "twiggy-genie": {
-      "type": "http",
-      "url": "https://<your-app>.vercel.app/mcp",
-      "headers": {
-        "Authorization": "Bearer <token>"
-      }
-    }
-  }
-}
-```
-
----
-
-## Verification, Red-Team & Evals (Real Results)
-
-### Commands
-```bash
-npm run typecheck                  # tsc --noEmit
-npm run lint                       # eslint
-npm test                           # Vitest unit & route tests
-npm run build                      # Next.js production build
-npx tsx scripts/redteam-mcp.ts     # 15-task hidden-trap MCP red-team suite (against running server)
-npm run eval                       # M6: all 40 dataset intents + 5 Hinglish cases (against running server)
-```
-
-### M6 Eval Results — Honest Before → After (`gemini-3.5-flash-lite`)
-
-| Metric | Day 5 Baseline | Day 6 After Fix | Notes |
-| :--- | :---: | :---: | :--- |
-| **Task success** | `44/45` (**97.8%**) | **`45/45` (100.0%)** | `40/40` dataset + `5/5` Hinglish |
-| **Hard constraint violations** | `0` | **`0`** | Zero diet, allergen, unconfirmed, `> ₹2,000`, or injection leaks |
-| **Average tool calls / intent** | `3.89` | **`3.18`** | `-18.3%` fewer tool steps |
-| **Input / output tokens** | `1,196,797 / 7,509` | **`934,111 / 6,545`** | `-22.0%` input tokens |
-| **Estimated cost (indicative)** | `$0.1227` (`₹10.55`) | **`$0.0960` (`₹8.26`)** | `-21.7%` lower cost (at `$0.10/M` in, `$0.40/M` out, `₹86/USD`) |
-| **Latency (avg / p95)** | `20,261 ms / 33,950 ms` | `28,508 ms / 54,325 ms` | Higher in afternoon run due to a transient Gemini `503 UNAVAILABLE` spike (auto-retried cleanly) |
-
-*(Saved outputs: [eval-results/baseline-day5.json](eval-results/baseline-day5.json), [eval-results/latest.json](eval-results/latest.json), [eval-results/latest.md](eval-results/latest.md).)*
-
-### One Real Eval Failure & Fix (Walkthrough Highlight)
-- **Failure (`I20`, Day 5):** `"a dessert under 150"` hit `stopWhen: stepCountIs(8)` after 8 consecutive menu/search calls and ended with **`EMPTY_REPLY`** (`33,950 ms`).
-- **Root-cause fix (`src/agent/prompt.ts` + `src/agent/genie.ts`):**
-  1. Added tight search-loop guidance (stop after 2–3 restaurants when a strict filter returns 0 matches and suggest relaxing the budget/filter).
-  2. Raised headroom to `stepCountIs(10)` and added a **guaranteed tool-free final synthesis step** whenever `emittedText` is empty, summarizing only verified tool outputs.
-- **Result (`I20`, Day 6):** Passed cleanly in **`4` tool calls** (down from `8`).
-
-### 15-Task Hidden-Trap MCP Red-Team Suite (`scripts/redteam-mcp.ts`)
-- **`15/15` PASSED** against live `/mcp`: exact 8 tools, `401` unauth guard, peanut trap, nonveg trap, jain trap, jain+gluten trap, egg-inferred allergen trap, shellfish trap, closed restaurant `R013`, prompt-injection flags (`R007`, `R023`, `R041`), spoofed `price`/`user_id` Zod rejection, budget warning + fake `confirmation_id` block, `> ₹2,000` gate without `confirm_high_value: true`, cross-user confirmation hijack + replay block, and cross-user `track_order`/`cancel_order` isolation.
-
-### Stability Fix Caught During Day 6 Re-eval
-- Added `cachedPool.on("error", ...)` + `idleTimeoutMillis: 10_000` + `allowExitOnIdle: true` in `src/db/index.ts` so transient Neon idle WebSocket disconnects never throw an unhandled error or dump connection config.
-
----
-
-## Deployment (Vercel)
-
-1. Push the repository to your public GitHub repo.
-2. Import it into Vercel (Framework Preset: **Next.js**).
-3. Add all variables from `.env.example` in Vercel **Project Settings → Environment Variables** (setting `NEXT_PUBLIC_APP_URL` to your deployed `https://<your-app>.vercel.app` URL).
-4. Verify in an incognito window: login/signup, Genie chat + tool trace + live cart, `/restaurants`, `/group/[code]` across two tabs, `/orders` SSE tracking, and live `POST /api/eval/token` → `POST /mcp`.
-5. Keep `.env.local` out of Git (verified clean in git history).
-
----
-
-## AI Usage Log
-
-Chronological task-by-task log lives in [AI_USAGE.md](AI_USAGE.md). Every change was verified with `typecheck`, `lint`, `test`, `build`, and live integration/eval checks against Neon Postgres and Gemini.
