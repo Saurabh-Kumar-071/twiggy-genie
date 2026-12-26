@@ -90,7 +90,7 @@ Artifacts: [eval-results/baseline-day5.json](eval-results/baseline-day5.json) ·
 
 ## Tech Stack
 
-Next.js 16.5.3 (App Router, `cacheComponents`), React 19, TypeScript strict, Tailwind CSS v4 · Neon Postgres + Drizzle ORM (WebSocket transactions) · Zod v4 (`.strict()`) · `@modelcontextprotocol/sdk` (`WebStandardStreamableHTTPServerTransport`) · Vercel AI SDK (`ai` v7) + `@ai-sdk/google` (`gemini-3.5-flash-lite`) · Vitest (`9` files, `41` tests)
+Next.js 16.5.3 (App Router, `cacheComponents`), React 19, TypeScript strict, Tailwind CSS v4 · Neon Postgres + Drizzle ORM (WebSocket transactions) · Zod v4 (`.strict()`) · `@modelcontextprotocol/sdk` (`WebStandardStreamableHTTPServerTransport`) · Vercel AI SDK (`ai` v7) + `@ai-sdk/google` (`gemini-3.5-flash-lite`) · Vitest (`9` files, `42` tests)
 
 ---
 

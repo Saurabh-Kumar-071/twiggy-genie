@@ -94,6 +94,26 @@ export function buildToolDigestForSynthesis(logs: readonly ExecutedToolLog[]): s
     .join("\n");
 }
 
+export async function runGenieCleanup(
+  closeMcp: (() => Promise<void>) | null,
+  onFinally?: () => Promise<void>,
+): Promise<void> {
+  if (closeMcp) {
+    try {
+      await closeMcp();
+    } catch {
+      // Closing an aborted MCP transport must never block ephemeral token deletion.
+    }
+  }
+  if (onFinally) {
+    try {
+      await onFinally();
+    } catch {
+      // Token TTL remains the backstop if Postgres is transiently unreachable.
+    }
+  }
+}
+
 export function createGenieNdjsonStream(params: {
   db: AppDb;
   user: UserRow;
@@ -243,12 +263,7 @@ export function createGenieNdjsonStream(params: {
           });
         }
       } finally {
-        if (closeMcp) {
-          await closeMcp();
-        }
-        if (params.onFinally) {
-          await params.onFinally();
-        }
+        await runGenieCleanup(closeMcp, params.onFinally);
         closed = true;
         try {
           controller.close();

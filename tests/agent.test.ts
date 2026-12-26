@@ -8,7 +8,7 @@ vi.mock("next/headers", () => ({
 
 import { POST as chatPost } from "@/app/api/chat/route";
 import { GET as preferencesGet } from "@/app/api/preferences/route";
-import { chatRequestSchema } from "@/src/agent/genie";
+import { chatRequestSchema, runGenieCleanup } from "@/src/agent/genie";
 import { summarizeToolCall, summarizeToolResult } from "@/src/agent/mcp-tools";
 import { buildGenieSystemPrompt } from "@/src/agent/prompt";
 import type { UserRow } from "@/src/db/schema";
@@ -68,6 +68,20 @@ describe("Genie agent prompt, schemas, and tool summaries", () => {
     expect(prompt).toContain("confirm_high_value=true");
     expect(prompt).toContain("Royal Co 19");
     expect(prompt).toContain("Schezwan Fried Rice");
+    expect(prompt).toContain("ALWAYS reply strictly in English");
+    expect(prompt).toContain("matching_safe_dishes");
+    expect(prompt).toContain("limit=6 to 8");
+  });
+
+  it("always invokes ephemeral token cleanup even if closing the MCP bridge throws", async () => {
+    const closeMcp = vi.fn(async () => {
+      throw new Error("transport aborted");
+    });
+    const onFinally = vi.fn(async () => {});
+
+    await expect(runGenieCleanup(closeMcp, onFinally)).resolves.toBeUndefined();
+    expect(closeMcp).toHaveBeenCalledTimes(1);
+    expect(onFinally).toHaveBeenCalledTimes(1);
   });
 
   it("formats readable tool trace summaries for G1", () => {
